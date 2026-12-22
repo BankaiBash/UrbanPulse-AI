@@ -1,0 +1,46 @@
+city_id: kolkata
+display_name: Kolkata, West Bengal, India
+region: West Bengal
+country: India
+city_role: primary
+timezone: Asia/Kolkata
+storage_crs: EPSG:4326
+metric_crs: EPSG:32645
+center:
+  latitude: 22.5726
+  longitude: 88.3639
+bounds:
+  min_lat: 22.40
+  max_lat: 22.72
+  min_lon: 88.20
+  max_lon: 88.50
+admin_boundary:
+  authority: Kolkata Municipal Corporation (KMC)
+  unit_type: Municipal Ward
+  known_unit_count: 141
+  source_reference: DataMeet Municipal Spatial Data (legacy wards 1-141; newer wards 142-144 may require updated geometry)
+reference_points:
+  - name: Esplanade (Central Kolkata)
+    latitude: 22.5677
+    longitude: 88.3507
+    role: weather_grid_center
+  - name: Ballygunge
+    latitude: 22.5290
+    longitude: 88.3652
+    role: monitoring_area
+  - name: Jadavpur
+    latitude: 22.4955
+    longitude: 88.3709
+    role: monitoring_area
+  - name: Bidhannagar (Salt Lake)
+    latitude: 22.5867
+    longitude: 88.4171
+    role: monitoring_area
+  - name: Rabindra Bharati University
+    latitude: 22.6278
+    longitude: 88.3804
+    role: monitoring_area
+  - name: Victoria Memorial
+    latitude: 22.5448
+    longitude: 88.3426
+    role: monitoring_area

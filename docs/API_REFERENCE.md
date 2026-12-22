@@ -1,0 +1,60 @@
+# UrbanPulse AI — API Reference (`v0.1.0`)
+
+Interactive OpenAPI documentation: `http://127.0.0.1:8000/docs`
+
+Total registered routes: **43** (no duplicates).
+
+## System & Configuration
+- `GET /api/v1/health` — Returns service name, version, environment, default city, `duckdb_ok`.
+- `GET /api/v1/config/cities` — Registered city configs (`kolkata`) and planned benchmark cities.
+- `GET /api/v1/config/datasets` — Public dataset metadata and boolean `api_key_configured` (never exposes secrets).
+
+## Ingestion & Observations
+- `GET /api/v1/weather/summary`
+- `GET /api/v1/weather/observations?parameter=&start_date=&end_date=&offset=&limit=`
+- `GET /api/v1/air-quality/summary`
+- `GET /api/v1/air-quality/observations?station_id=&pollutant=&start_date=&end_date=&offset=&limit=`
+- `GET /api/v1/air-quality/stations`
+- `GET /api/v1/air-quality/sensors?station_id=`
+- `GET /api/v1/ingestion/runs?limit=`
+- `GET /api/v1/ingestion/quality`
+
+## Geospatial
+- `GET /api/v1/geospatial/summary`
+- `GET /api/v1/geospatial/wards?offset=&limit=` *(GeoJSON FeatureCollection)*
+- `GET /api/v1/geospatial/wards/{ward_id}` *(GeoJSON FeatureCollection)*
+- `GET /api/v1/geospatial/roads/summary` *(404 until OSM ingested)*
+- `GET /api/v1/geospatial/waterways/summary` *(404 until OSM ingested)*
+- `GET /api/v1/geospatial/elevation/summary`
+- `GET /api/v1/geospatial/h3?resolution=7|8&ward_id=&offset=&limit=` *(GeoJSON FeatureCollection)*
+- `GET /api/v1/geospatial/quality`
+
+## Analytical Warehouse
+- `GET /api/v1/warehouse/summary`
+- `GET /api/v1/warehouse/datasets?availability_status=`
+- `GET /api/v1/warehouse/quality`
+- `GET /api/v1/warehouse/coverage`
+- `GET /api/v1/warehouse/weather/aggregates?granularity=daily|monthly&parameter=&limit=`
+- `GET /api/v1/warehouse/air-quality/aggregates?station_id=&pollutant=&limit=`
+- `GET /api/v1/warehouse/spatial/aggregates?resolution=7|8&limit=`
+- `GET /api/v1/warehouse/lineage`
+
+## Module 1 Pipeline Monitor
+- `GET /api/v1/datasets`
+- `GET /api/v1/datasets/{dataset_id}/report`
+- `GET /api/v1/datasets/{dataset_id}/preview?stage=raw|processed&offset=&limit=`
+- `GET /api/v1/datasets/{dataset_id}/coordinates`
+- `POST /api/v1/datasets/{dataset_id}/run`
+- `POST /api/v1/datasets/{dataset_id}/upload`
+- `GET /api/v1/datasets/{dataset_id}/report/download?format=json|csv`
+
+## Module 2 Exploratory Data Intelligence (`/api/v1/eda`, Read-Only & Cached)
+- `GET /api/v1/eda/overview?weather_scope=pilot_jan_2025|full_year_2024|cams_jan_2025` — Scope catalog, provenance, unavailable domain disclosures, headline summary, and cache stats.
+- `GET /api/v1/eda/univariate?scope=&variable=&bins=20&kde_points=100&start_date=&end_date=` — Descriptive stats, Freedman–Diaconis histogram, KDE, Tukey IQR bounds, and circular wind statistics.
+- `GET /api/v1/eda/bivariate?scope=&x_var=&y_var=&max_points=500&start_date=&end_date=` — Pearson r (with Fisher-z 95% CI), Spearman rho, OLS visual line, and deterministically downsampled scatter payload.
+- `GET /api/v1/eda/multivariate?scope=&method=pearson|spearman&variables=&include_vif=true&include_pca=true&max_scores=300` — Pairwise correlation matrix, complete-case OLS VIF with intercept, and standardized deterministic PCA.
+- `GET /api/v1/eda/temporal?scope=&variable=&granularity=daily|monthly|both&max_lag=48&start_date=&end_date=&daily_offset=0&daily_limit=90` — Timestamp integrity, 24h diurnal cycle (`Asia/Kolkata`), paginated daily & leap-year monthly aggregations, conditional IMD Kolkata seasons (suppressed on Jan 2025 pilots), gap-aware ACF, and weekday/weekend tests.
+- `GET /api/v1/eda/geospatial?level=wards|h3_res7|h3_res8&metric=elevation_mean_m&include_morans_i=true&include_resolution_comparison=false&permutations=199&offset=0&limit=50` — Spatial validation, ward Copernicus GLO-30 terrain stats (paginated) or H3 summaries, Global Moran's I permutation test, and spatial correlations with NULL OSM preservation.
+- `GET /api/v1/eda/anomalies?scope=&variable=&method=all|consensus|tukey_iqr|z_score|modified_z_mad&iqr_multiplier=1.5&z_threshold=3.0&mad_threshold=3.5&min_consensus_methods=2&start_date=&end_date=&offset=0&limit=50` — Multi-method consensus statistical anomaly detection labeled `"Statistical Anomaly (Inspect)"`.
+- `GET /api/v1/eda/hypothesis-tests?weather_scope=full_year_2024|pilot_jan_2025|cams_jan_2025` — Structured exploratory hypothesis test cards (Welch's t, Mann–Whitney U, Kruskal–Wallis, Moran's I) with effect sizes and non-i.i.d. caveats.
+- `GET /api/v1/eda/quality-intelligence` — Cross-warehouse data quality report across all 11 datasets preserving NULL scores for unavailable and partially available datasets.
