@@ -2,7 +2,7 @@
 
 Interactive OpenAPI documentation: `http://127.0.0.1:8000/docs`
 
-Total registered routes: **43** (no duplicates).
+Total registered routes: **51** (no duplicates).
 
 ## System & Configuration
 - `GET /api/v1/health` — Returns service name, version, environment, default city, `duckdb_ok`.
@@ -58,3 +58,13 @@ Total registered routes: **43** (no duplicates).
 - `GET /api/v1/eda/anomalies?scope=&variable=&method=all|consensus|tukey_iqr|z_score|modified_z_mad&iqr_multiplier=1.5&z_threshold=3.0&mad_threshold=3.5&min_consensus_methods=2&start_date=&end_date=&offset=0&limit=50` — Multi-method consensus statistical anomaly detection labeled `"Statistical Anomaly (Inspect)"`.
 - `GET /api/v1/eda/hypothesis-tests?weather_scope=full_year_2024|pilot_jan_2025|cams_jan_2025` — Structured exploratory hypothesis test cards (Welch's t, Mann–Whitney U, Kruskal–Wallis, Moran's I) with effect sizes and non-i.i.d. caveats.
 - `GET /api/v1/eda/quality-intelligence` — Cross-warehouse data quality report across all 11 datasets preserving NULL scores for unavailable and partially available datasets.
+
+## Module 3 Traffic Forecasting (`/api/v1/traffic`, Read-Only DuckDB & Trusted Models)
+- `GET /api/v1/traffic/overview?dataset_id=metr_la` — Traffic benchmark overview, `BENCHMARK_CITY` provenance (`los_angeles`), sensor/observation counts, and availability status.
+- `GET /api/v1/traffic/sensors?dataset_id=metr_la&offset=0&limit=50` — Paginated highway loop-detector sensor inventory and coordinates.
+- `GET /api/v1/traffic/observations?dataset_id=metr_la&sensor_id=&start_date=&end_date=&offset=0&limit=100` — Paginated historical speed observations (`mph`) for a validated sensor.
+- `POST /api/v1/traffic/forecast` — `15`, `30`, or `60`-min speed forecast from checksum-verified local models, explicitly tagged `HISTORICAL_BACKTEST`.
+- `GET /api/v1/traffic/models?dataset_id=metr_la` — Availability and `.sha256` integrity status for baseline and advanced models.
+- `GET /api/v1/traffic/evaluation?dataset_id=metr_la` — Module 3.6 held-out test evaluation summary, regime slices, and residual statistics.
+- `GET /api/v1/traffic/comparison?dataset_id=metr_la&horizon_minutes=` — Cross-model test comparison vs. Persistence & Historical Average with underperformance findings.
+- `GET /api/v1/traffic/actual-vs-predicted?dataset_id=metr_la&sensor_id=&horizon_minutes=15&offset=0&limit=100` — Paginated actual-vs-predicted test series for representative sensors.

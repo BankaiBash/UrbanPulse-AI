@@ -25,6 +25,32 @@ import type {
   UnivariateAnalysisResult,
   WarehouseQualityIntelligenceReport,
 } from '../types/eda';
+import type {
+  TrafficActualVsPredictedResponse,
+  TrafficComparisonResponse,
+  TrafficEvaluationResponse,
+  TrafficForecastRequest,
+  TrafficForecastResponse,
+  TrafficHorizon,
+  TrafficModelsResponse,
+  TrafficObservationsResponse,
+  TrafficOverviewResponse,
+  TrafficSensorsResponse,
+} from '../types/traffic';
+import type {
+  AQActualVsPredictedResponse,
+  AQEvaluationResponse,
+  AQExplainabilityResponse,
+  AQForecastResponse,
+  AQHorizonHours,
+  AQMetadataResponse,
+  AQModelName,
+  AQObservationsResponse,
+  AQOverviewResponse,
+  AQPollutantId,
+  AQPollutantsResponse,
+  AQStationsResponse,
+} from '../types/aqForecast';
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) || '/api/v1';
 
@@ -253,4 +279,198 @@ export const urbanPulseApi = {
 
   getEdaQualityIntelligence: (signal?: AbortSignal) =>
     getJson<WarehouseQualityIntelligenceReport>('/eda/quality-intelligence', signal),
+
+  // M3.7 Traffic Forecasting endpoints
+  getTrafficOverview: (datasetId = 'metr_la', signal?: AbortSignal) =>
+    getJson<TrafficOverviewResponse>(
+      `/traffic/overview?dataset_id=${encodeURIComponent(datasetId)}`,
+      signal,
+    ),
+
+  getTrafficSensors: (
+    datasetId = 'metr_la',
+    options?: { offset?: number; limit?: number; signal?: AbortSignal },
+  ) => {
+    const qs = new URLSearchParams({
+      dataset_id: datasetId,
+      offset: String(options?.offset ?? 0),
+      limit: String(options?.limit ?? 250),
+    });
+    return getJson<TrafficSensorsResponse>(`/traffic/sensors?${qs.toString()}`, options?.signal);
+  },
+
+  getTrafficObservations: (
+    datasetId: string,
+    sensorId: string,
+    options?: { startDate?: string; endDate?: string; offset?: number; limit?: number; signal?: AbortSignal },
+  ) => {
+    const qs = new URLSearchParams({
+      dataset_id: datasetId,
+      sensor_id: sensorId,
+      offset: String(options?.offset ?? 0),
+      limit: String(options?.limit ?? 144),
+    });
+    if (options?.startDate) qs.set('start_date', options.startDate);
+    if (options?.endDate) qs.set('end_date', options.endDate);
+    return getJson<TrafficObservationsResponse>(
+      `/traffic/observations?${qs.toString()}`,
+      options?.signal,
+    );
+  },
+
+  postTrafficForecast: async (
+    body: TrafficForecastRequest,
+    signal?: AbortSignal,
+  ): Promise<TrafficForecastResponse> => {
+    const res = await fetch(`${BASE_URL}/traffic/forecast`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal,
+    });
+    if (!res.ok) {
+      let detail = `HTTP ${res.status}`;
+      try {
+        const errBody = (await res.json()) as { detail?: string; message?: string };
+        detail = errBody.detail ?? errBody.message ?? detail;
+      } catch {
+        // ignore JSON parse failure
+      }
+      throw new Error(detail);
+    }
+    return (await res.json()) as TrafficForecastResponse;
+  },
+
+  getTrafficModels: (datasetId = 'metr_la', signal?: AbortSignal) =>
+    getJson<TrafficModelsResponse>(
+      `/traffic/models?dataset_id=${encodeURIComponent(datasetId)}`,
+      signal,
+    ),
+
+  getTrafficEvaluation: (datasetId = 'metr_la', signal?: AbortSignal) =>
+    getJson<TrafficEvaluationResponse>(
+      `/traffic/evaluation?dataset_id=${encodeURIComponent(datasetId)}`,
+      signal,
+    ),
+
+  getTrafficComparison: (
+    datasetId = 'metr_la',
+    horizonMinutes?: TrafficHorizon,
+    signal?: AbortSignal,
+  ) => {
+    const qs = new URLSearchParams({ dataset_id: datasetId });
+    if (horizonMinutes) qs.set('horizon_minutes', String(horizonMinutes));
+    return getJson<TrafficComparisonResponse>(
+      `/traffic/comparison?${qs.toString()}`,
+      signal,
+    );
+  },
+
+  getTrafficActualVsPredicted: (
+    datasetId = 'metr_la',
+    options?: {
+      sensorId?: string;
+      horizonMinutes?: TrafficHorizon;
+      offset?: number;
+      limit?: number;
+      signal?: AbortSignal;
+    },
+  ) => {
+    const qs = new URLSearchParams({
+      dataset_id: datasetId,
+      horizon_minutes: String(options?.horizonMinutes ?? 15),
+      offset: String(options?.offset ?? 0),
+      limit: String(options?.limit ?? 120),
+    });
+    if (options?.sensorId) qs.set('sensor_id', options.sensorId);
+    return getJson<TrafficActualVsPredictedResponse>(
+      `/traffic/actual-vs-predicted?${qs.toString()}`,
+      options?.signal,
+    );
+  },
+
+  // Module 4 — Kolkata Air Quality Forecasting
+  getAqForecastOverview: (signal?: AbortSignal) =>
+    getJson<AQOverviewResponse>('/aq-forecast/overview', signal),
+
+  getAqForecastPollutants: (signal?: AbortSignal) =>
+    getJson<AQPollutantsResponse>('/aq-forecast/pollutants', signal),
+
+  getAqForecastStations: (signal?: AbortSignal) =>
+    getJson<AQStationsResponse>('/aq-forecast/stations', signal),
+
+  getAqForecastObservations: (
+    pollutant: AQPollutantId,
+    stationId: string,
+    options?: { limit?: number; offset?: number; signal?: AbortSignal },
+  ) => {
+    const qs = new URLSearchParams({
+      pollutant,
+      station_id: stationId,
+      offset: String(options?.offset ?? 0),
+      limit: String(options?.limit ?? 144),
+    });
+    return getJson<AQObservationsResponse>(`/aq-forecast/observations?${qs.toString()}`, options?.signal);
+  },
+
+  postAqForecast: async (
+    body: {
+      pollutant: AQPollutantId;
+      horizon_hours: AQHorizonHours;
+      station_id: string;
+      model_name?: AQModelName;
+    },
+    signal?: AbortSignal,
+  ): Promise<AQForecastResponse> => {
+    const res = await fetch(`${BASE_URL}/aq-forecast/forecast`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal,
+    });
+    if (!res.ok) {
+      let detail = `HTTP ${res.status}`;
+      try {
+        const errBody = (await res.json()) as { detail?: string; message?: string };
+        detail = errBody.detail ?? errBody.message ?? detail;
+      } catch {
+        // ignore JSON parse failure
+      }
+      throw new Error(detail);
+    }
+    return res.json() as Promise<AQForecastResponse>;
+  },
+
+  getAqForecastActualVsPredicted: (
+    pollutant: AQPollutantId,
+    horizonHours: AQHorizonHours,
+    options?: { limit?: number; offset?: number; signal?: AbortSignal },
+  ) => {
+    const qs = new URLSearchParams({
+      pollutant,
+      horizon_hours: String(horizonHours),
+      offset: String(options?.offset ?? 0),
+      limit: String(options?.limit ?? 112),
+    });
+    return getJson<AQActualVsPredictedResponse>(
+      `/aq-forecast/actual-vs-predicted?${qs.toString()}`,
+      options?.signal,
+    );
+  },
+
+  getAqForecastEvaluation: (signal?: AbortSignal) =>
+    getJson<AQEvaluationResponse>('/aq-forecast/evaluation', signal),
+
+  getAqForecastExplainability: (
+    pollutant: AQPollutantId,
+    horizonHours: AQHorizonHours,
+    signal?: AbortSignal,
+  ) =>
+    getJson<AQExplainabilityResponse>(
+      `/aq-forecast/explainability?pollutant=${encodeURIComponent(pollutant)}&horizon_hours=${horizonHours}`,
+      signal,
+    ),
+
+  getAqForecastMetadata: (signal?: AbortSignal) =>
+    getJson<AQMetadataResponse>('/aq-forecast/metadata', signal),
 };

@@ -19,6 +19,8 @@ const BADGE_MAP: Record<string, string> = {
   HISTORICAL: 'bg-slate-100 text-slate-700 border-slate-300',
   REAL_OBSERVED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   MODEL_PREDICTED: 'bg-amber-50 text-amber-800 border-amber-300',
+  BENCHMARK_CITY: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+  HISTORICAL_BACKTEST: 'bg-sky-50 text-sky-800 border-sky-200',
   CLUSTERED: 'bg-sky-50 text-sky-800 border-sky-200',
   DISPERSED: 'bg-amber-50 text-amber-800 border-amber-200',
   RANDOM_OR_WEAK: 'bg-slate-100 text-slate-600 border-slate-300',

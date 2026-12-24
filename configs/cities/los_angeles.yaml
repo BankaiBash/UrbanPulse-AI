@@ -1,0 +1,26 @@
+city_id: los_angeles
+display_name: Los Angeles, California, USA
+region: California
+country: United States
+city_role: benchmark
+timezone: America/Los_Angeles
+storage_crs: EPSG:4326
+metric_crs: EPSG:32611
+center:
+  latitude: 34.0522
+  longitude: -118.2437
+bounds:
+  min_lat: 33.70
+  max_lat: 34.35
+  min_lon: -118.65
+  max_lon: -117.90
+admin_boundary:
+  authority: Caltrans District 7 (PeMS)
+  unit_type: Highway Loop Detector Network
+  known_unit_count: 207
+  source_reference: METR-LA benchmark (Jagadish et al. / Li et al. DCRNN 2018)
+reference_points:
+  - name: Downtown Los Angeles (METR-LA Core)
+    latitude: 34.0522
+    longitude: -118.2437
+    role: benchmark_network_center

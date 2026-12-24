@@ -8,9 +8,9 @@
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5%20Strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2563EB.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/Completed-Modules%201%20%26%202-15803D)](docs/M2_9_FINAL_VALIDATION.md)
+[![Status](https://img.shields.io/badge/Completed-Modules%201%E2%80%934%20(M4.9%20Partial)-15803D)](docs/M4_9_FINAL_CHECKPOINT.md)
 
-UrbanPulse AI is a modular, CPU-first urban data engineering, geospatial analytics, and exploratory data intelligence platform designed to operate as a reproducible analytical foundation for city-scale decision support. Built with **Kolkata, India** as its primary study city and architected for multi-city extensibility, the repository currently delivers **Module 1 (Urban Data Engineering)** and **Module 2 (Exploratory Data Intelligence)** end to end — from raw dataset acquisition and DuckDB warehousing to a 43-route FastAPI backend and a 7-page (11-view) interactive React + TypeScript + Leaflet + Recharts command centre.
+UrbanPulse AI is a modular, CPU-first urban data engineering, geospatial analytics, exploratory intelligence, traffic forecasting, and Kolkata air-quality forecasting platform designed to operate as a reproducible analytical foundation for city-scale decision support. Built with **Kolkata, India** as its primary study city and architected for multi-city extensibility, the repository currently delivers **Module 1 (Urban Data Engineering)**, **Module 2 (Exploratory Data Intelligence)**, **Module 3 (Traffic Congestion Forecasting on METR-LA Benchmark)**, and **Module 4 (Kolkata Air Quality Forecasting · M4.9 `PARTIAL` Ground-Truth Validation)** end to end — backed by a DuckDB warehouse, a **60-route** FastAPI service, and a **9-page** interactive React + TypeScript + Leaflet + Recharts command centre.
 
 **Repository**: [https://github.com/BankaiBash/UrbanPulse-AI](https://github.com/BankaiBash/UrbanPulse-AI)  
 **Target Environment**: Windows 11 · Python 3.12+ *(verified locally on Python `3.13.6`)* · Node.js 20+ *(verified on `v25.9.0`)* · CPU-first (no GPU required)
@@ -44,8 +44,8 @@ UrbanPulse AI addresses these problems through a disciplined, staged engineering
 1. **Primary Study City — Kolkata, West Bengal, India** (`configs/cities/kolkata.yaml`, `EPSG:4326` / `EPSG:32645`, `Asia/Kolkata`): Chosen for its high urban density, pronounced tropical monsoon seasonality, low-lying Hooghly levee and East Kolkata Wetlands topography, and severe winter boundary-layer pollution dynamics.
 2. **Multi-City Benchmark Architecture (Planned for Future ML Modules)**: Rather than inventing synthetic Kolkata feeds where credible public telemetry does not exist (such as continuous road-loop traffic speeds, geocoded street crash logs, or hourly transit ridership), the architecture uses declarative city registries so future Modules 3, 6, and 7 can incorporate verified public benchmark datasets (e.g., `METR-LA` / `PEMS-BAY`, `NYC Motor Vehicle Collisions` / `UK STATS19`, `NYC MTA`) with explicit city and provenance badges.
 3. **Staged Delivery & Epistemic Integrity**:
-   - **Implemented & Verified**: Module 1 (`M1.1–M1.7`) and Module 2 (`M2.1–M2.9`).
-   - **Planned (Not Yet Implemented)**: Modules 3–11 (predictive modeling, SHAP explainability, what-if simulation, tool-grounded assistant, MLOps/deployment).
+   - **Implemented & Verified**: Module 1 (`M1.1–M1.7`), Module 2 (`M2.1–M2.9`), Module 3 (`M3.1–M3.10`), and Module 4 (`M4.1–M4.9`, with M4.9 ground-truth validation classified `PARTIAL`).
+   - **Planned (Not Yet Implemented)**: Modules 5–11 (flood susceptibility, accident hotspots, transit demand, full SHAP explainability, what-if simulation, tool-grounded assistant, MLOps/deployment).
    - **Non-Negotiable Rules**: Zero fabricated metrics, explicit epistemic provenance (`REAL_OBSERVED`, `HISTORICAL`, `MODEL_PREDICTED`, `SIMULATED`, `BENCHMARK_CITY`), strict `NULL` preservation for unavailable datasets, and non-destructive anomaly flagging (`"Statistical Anomaly (Inspect)"`).
 
 ---
@@ -65,14 +65,16 @@ flowchart TB
         DS_WARDS["DataMeet KMC Boundaries<br/>141 Legacy Ward Polygons<br/>(REAL_OBSERVED)"]
         DS_OSM["OpenStreetMap (Overpass)<br/>Roads & Waterways<br/>Status: UNAVAILABLE"]
         DS_OPENAQ["OpenAQ API v3<br/>Ground Stations<br/>Status: PENDING_CREDENTIALS"]
+        DS_METRLA["METR-LA Benchmark (Los Angeles)<br/>Zenodo 5146275 + DCRNN (BENCHMARK_CITY)<br/>207 Sensors · 7.09M Observations"]
     end
 
-    subgraph S2["B. Data Engineering (src/urbanpulse)"]
+    subgraph S2["B. Data Engineering & Traffic ML (src/urbanpulse)"]
         DE_ING["Ingestion Clients<br/>Retry, Throttling, SHA-256 Manifests"]
         DE_VAL["Validation & Normalization<br/>Schema, Timestamps, Bounds, Provenance"]
         DE_GEO["Geospatial Processing<br/>CRS Reprojection, Ward Geometry Audit"]
         DE_RAST["Raster Processing (Rasterio)<br/>Elevation Clipping, Slope Derivation, Zonal Stats"]
         DE_H3["H3 Spatial Indexing (v4)<br/>Res 7 (195) & Res 8 (1,365) + Ward Intersections"]
+        DE_TRAF["Traffic Pipeline (M3.1–M3.6)<br/>70/15/15 Splits · 35 Causal Features<br/>Baselines + RF + HistGB + SHA-256 Artifacts"]
         DE_PARQ["Immutable Raw / Processed / Curated<br/>Parquet, GeoParquet & Quality Metadata"]
     end
 
@@ -85,15 +87,15 @@ flowchart TB
     subgraph S4["D. Backend Services & REST API (FastAPI)"]
         BE_EDA["EDA Engine (src/urbanpulse/eda)<br/>Univariate, Bivariate, Multivariate (VIF/PCA),<br/>Temporal (ACF/Seasons), Spatial (Moran's I),<br/>Consensus Anomalies & Quality Intel"]
         BE_SVC["Warehouse & EDA Services<br/>Read-Only DuckDB, Parameterized SQL,<br/>Bounded LRU Cache (maxsize=128)"]
-        BE_API["FastAPI + Pydantic v2<br/>43 Unique Routes (34 M1 + 9 /api/v1/eda/*)<br/>X-Request-ID & Validation"]
+        BE_API["FastAPI + Pydantic v2<br/>51 Unique Routes (34 M1 + 9 EDA + 8 Traffic)<br/>X-Request-ID & Validation"]
     end
 
     subgraph S5["E. Frontend Application (React + TypeScript)"]
         FE_CORE["React 18 · TypeScript 5 (Strict) · Vite 5<br/>Tailwind CSS 3 · Lazy Code-Splitting<br/>AbortController API Client"]
-        FE_VIZ["Recharts (Statistical & Time-Series Charts)<br/>Leaflet (Ward & H3 Choropleth Maps)"]
+        FE_VIZ["Recharts (Statistical & Time-Series Charts)<br/>Leaflet (Ward, H3 & Sensor Maps)"]
     end
 
-    subgraph S6["F. User-Facing Dashboard (7 Pages / 11 Analytical Views)"]
+    subgraph S6["F. User-Facing Dashboard (8 Pages)"]
         UI_OV["Overview Dashboard"]
         UI_GEO["Geospatial Intelligence"]
         UI_WX["Weather Intelligence"]
@@ -101,16 +103,18 @@ flowchart TB
         UI_EXP["Data Explorer"]
         UI_QL["Data Quality & Lineage"]
         UI_EDI["Exploratory Intelligence (5 Tabs)<br/>Distributions · Relationships · Temporal<br/>Spatial EDI · Anomalies & Quality"]
+        UI_TRF["Traffic Intelligence (M3.8)<br/>LA Sensor Map · Backtest Forecast · Comparison"]
     end
 
-    subgraph S7["FUTURE DEVELOPMENT — Planned Modules 3–11 (Not Yet Implemented)"]
-        FUT_ML["Predictive Models (M3–M7)<br/>Traffic · AQI · Flood · Accidents · Transit"]
+    subgraph S7["FUTURE DEVELOPMENT — Planned Modules 4–11 (Not Yet Implemented)"]
+        FUT_ML["Predictive Models (M4–M7)<br/>AQI · Flood · Accidents · Transit"]
         FUT_XAI["Explainable AI (M8) · What-If Simulator (M9)<br/>Tool-Grounded Assistant (M10) · MLOps (M11)"]
     end
 
     DS_ERA5 --> DE_ING
     DS_CAMS --> DE_ING
     DS_OPENAQ -.->|"Awaiting OPENAQ_API_KEY"| DE_ING
+    DS_METRLA --> DE_TRAF
     DS_WARDS --> DE_GEO
     DS_DEM --> DE_RAST
     DS_OSM -.->|"Overpass Timeout -> NULL"| DE_GEO
@@ -118,6 +122,7 @@ flowchart TB
     DE_ING --> DE_VAL --> DE_PARQ
     DE_GEO --> DE_H3 --> DE_PARQ
     DE_RAST --> DE_H3
+    DE_TRAF --> DE_PARQ
 
     DE_PARQ --> WH_DB
     DE_VAL --> WH_META
@@ -138,6 +143,7 @@ flowchart TB
     FE_VIZ --> UI_EXP
     FE_VIZ --> UI_QL
     FE_VIZ --> UI_EDI
+    FE_VIZ --> UI_TRF
 
     WH_DB -.->|"Planned Chronological &<br/>Spatial Block Features"| FUT_ML
     FUT_ML -.-> FUT_XAI
@@ -219,6 +225,23 @@ UrbanPulse-AI/
 | **M2.8** | Interactive EDA Dashboard | Lazy-loaded `Exploratory Intelligence` page with 5 analytical tabs (`Distributions`, `Relationships`, `Temporal Intelligence`, `Spatial EDI` Leaflet choropleth, `Anomalies & Quality`), `AbortController` hook, `EdaTabErrorBoundary`, and zero `any` types. |
 | **M2.9** | Final Integration & Validation | Independent `27/27` numerical audit against standalone NumPy/SciPy/GeoPandas/Rasterio code, live API latency/cache benchmarks, full quality gates, and publication of verified Kolkata findings ([M2.9 Report](docs/M2_9_FINAL_VALIDATION.md)). |
 
+### Module 3 — Traffic Congestion Forecasting (`M3.1–M3.10` · Complete & Verified)
+
+Built strictly on the **`BENCHMARK_CITY`** Los Angeles highway loop-detector dataset (`metr_la`, 207 sensors, 7,091,820 5-min observations, `CC BY 4.0`) because Kolkata lacks an open continuous traffic speed feed ([Module 3 Docs](docs/MODULE_3_TRAFFIC_FORECASTING.md)):
+
+- **`M3.1–M3.3` Engineering & Leakage-Safe Features**: Checksum-verified Zenodo/DCRNN download, DuckDB registration (`metr_la_sensors`, `metr_la_observations`, `traffic_dataset_registry`), chronological `70/15/15` splitting, train-only imputers/scalers, and `35` causal features (`<= t`) with split-isolated `15m`/`30m`/`60m` targets.
+- **`M3.4–M3.6` Models & Held-Out Test Evaluation**: Persistence, Historical Average, Linear Regression, `HistGradientBoostingRegressor`, and `RandomForestRegressor` (`max_samples=200,000`) selected strictly on validation RMSE and evaluated on `1,061,289–1,063,152` held-out test rows (`RandomForest` achieved lowest test RMSE: `8.9501` at 15m, `11.2813` at 30m, `14.1796` at 60m; Persistence retained lower overall MAE and congested MAE `<25 mph`).
+- **`M3.7–M3.8` API & Dashboard**: `8` FastAPI endpoints under `/api/v1/traffic/*` with SHA-256 trusted model loading and `HISTORICAL_BACKTEST` tagging, paired with the lazy-loaded `Traffic Intelligence` React page (`207`-sensor Leaflet map, forecasts, comparison charts, and honest `UNAVAILABLE` state for un-ingested `pems_bay`).
+
+### Module 4 — Kolkata Air Quality Forecasting (`M4.1–M4.9` · M4.9 Ground-Truth Validation `PARTIAL`)
+
+Built for **Kolkata, India** using `kolkata_air_quality_cams` (`MODEL_PREDICTED`, 744h Jan 2025, ~45 km grid) aligned with `weather_observations` (`HISTORICAL`, 720h ERA5 overlap), paired with an explicit `M4.9` ground-truth audit against newly ingested OpenAQ v3 station data ([M4 Plan](docs/MODULE_4_AIR_QUALITY_FORECASTING_PLAN.md) · [M4.9 Checkpoint](docs/M4_9_FINAL_CHECKPOINT.md)):
+
+- **`M4.2–M4.3` Data Engineering & Leakage-Safe Features**: Normalized UTC/`Asia/Kolkata` time series for `6` pollutants (`pm25`, `pm10`, `no2`, `so2`, `co`, `o3`), `35` causal features (`<= t`), chronological `521 / 111 / 112` splits, and explicit exclusion of `24h` horizon (`< 60` days coverage; `1h, 3h, 6h, 12h` supported).
+- **`M4.4–M4.5` Baselines, ML Models & Uncertainty**: Persistence, Historical Average, Diurnal 24h Seasonal Naive, Ridge, Random Forest, and HistGradientBoosting (`72` SHA-256-verified `.joblib` models) with validation-calibrated 80% conformal intervals and top-10 feature importances. ML beat baselines in `3/24` tasks (`o3` `1h` `+10.67%`, `3h` `+25.41%`, `12h` `+5.47%`) and underperformed baselines in `21/24` short-window tasks.
+- **`M4.6–M4.7` API & Dashboard**: `9` FastAPI endpoints under `/api/v1/aq-forecast/*` (`60` total routes) and the lazy-loaded `AQ Forecasting` React page (`AirQualityForecasting.tsx`).
+- **`M4.9` Ground-Truth Validation (`PARTIAL`)**: Validated CAMS against `744` `REAL_OBSERVED` OpenAQ v3 `pm25` rows at `station_id = 8172` (`US Diplomatic Post: Kolkata`, `5.627 km` from grid, `n = 675` matched hours): `MAE = 50.3490`, `RMSE = 65.3464`, `Bias = -40.3393 µg/m³`, `Pearson r = 0.6833`, `Spearman ρ = 0.7721` ([M4.9 Validation Report](docs/M4_9_GROUND_TRUTH_VALIDATION_REPORT.md)). `16` other discovered stations and `5` pollutants had `0` Jan 2025 hourly records.
+
 ---
 
 ## Datasets & Data Provenance
@@ -236,6 +259,8 @@ UrbanPulse-AI/
 | **H3 Spatial Grid Res 8** (`h3_res8`) | `kolkata_h3_res8` | Derived H3 v4 + DataMeet Wards + Copernicus GLO-30 | `REAL_OBSERVED` | `1,365` cells (`815` ward intersections; elevation complete, OSM lengths `NULL`) | `PARTIALLY_AVAILABLE` |
 | **OpenAQ Ground Air Quality** | `air_quality_observations` / `air_quality_stations` | OpenAQ API v3 (upstream provider terms / CC BY 4.0) | `REAL_OBSERVED` | `0` rows (quality score `NULL`) | `PENDING_CREDENTIALS` |
 | **OSM Roads & Waterways** | `kolkata_roads` / `kolkata_waterways` | OpenStreetMap Contributors (ODbL) | `REAL_OBSERVED` | `0` rows (quality score `NULL`) | `UNAVAILABLE` |
+| **METR-LA Traffic Speeds** (`metr_la`) | `metr_la_observations` / `sensors` | Caltrans PeMS / DCRNN via Zenodo 5146275 (CC BY 4.0) | `BENCHMARK_CITY` | `7,091,820` rows (`207` LA sensors, `34,260` 5-min steps; `8.08%` zero dropouts) | `AVAILABLE` |
+| **PEMS-BAY Traffic Speeds** (`pems_bay`) | — | Caltrans PeMS / DCRNN via Zenodo 5146275 (CC BY 4.0) | `BENCHMARK_CITY` | `0` rows (`325` SF Bay sensors registered) | `UNAVAILABLE` |
 
 ### Availability Status Definitions
 
@@ -358,7 +383,23 @@ Because raw, processed, curated, and DuckDB warehouse files are gitignored, run 
 - `weather_observations` → `data/raw/weather/`, `data/curated/weather/`, DuckDB view `weather_observations`.
 - Geospatial & Warehouse → `data/raw/geospatial/`, `data/processed/geospatial/`, `data/curated/geospatial/`, unified warehouse at `data/warehouses/urbanpulse.duckdb`.
 
-### 4. Launching Backend & Frontend Locally
+### 5. Reproducing Module 3 Traffic Ingestion, Training & Evaluation (`metr_la`)
+
+```powershell
+# M3.1 — Download & ingest METR-LA (72.8 MB CSV + 207 sensor coords, no API key)
+.\.venv\Scripts\python.exe scripts\run_m3_1_traffic.py ingest --dataset metr_la --download
+
+# M3.2–M3.3 — Chronological 70/15/15 splits & 35 leakage-safe features
+.\.venv\Scripts\python.exe scripts\run_m3_2_preprocess.py --dataset metr_la
+.\.venv\Scripts\python.exe scripts\run_m3_3_features.py --dataset metr_la
+
+# M3.4–M3.6 — Train baselines, train RF/HistGB, and evaluate on held-out test split
+.\.venv\Scripts\python.exe scripts\run_m3_4_baselines.py --dataset metr_la
+.\.venv\Scripts\python.exe scripts\run_m3_5_advanced.py --dataset metr_la
+.\.venv\Scripts\python.exe scripts\run_m3_6_evaluate.py --dataset metr_la
+```
+
+### 6. Launching Backend & Frontend Locally
 
 **Terminal 1 — FastAPI Backend** (`http://127.0.0.1:8000` · Interactive OpenAPI Docs at `http://127.0.0.1:8000/docs`):
 
@@ -378,7 +419,7 @@ npm run dev
 
 ## API Reference
 
-The FastAPI backend exposes **43 unique routes** (zero duplicates), all emitting `X-Request-ID` headers and operating strictly read-only against `data/warehouses/urbanpulse.duckdb` for analytical queries. See [docs/API_REFERENCE.md](docs/API_REFERENCE.md) for the complete specification.
+The FastAPI backend exposes **51 unique routes** (zero duplicates), all emitting `X-Request-ID` headers and operating strictly read-only against `data/warehouses/urbanpulse.duckdb` for analytical queries. See [docs/API_REFERENCE.md](docs/API_REFERENCE.md) for the complete specification.
 
 ### Route Groups Overview
 
@@ -390,6 +431,8 @@ The FastAPI backend exposes **43 unique routes** (zero duplicates), all emitting
 | **Analytical Warehouse** | `/api/v1/warehouse/*` | Unified dataset registry, quality metrics, coverage, daily/monthly aggregates, lineage. |
 | **Pipeline Monitor** | `/api/v1/datasets/*` | Module 1 pipeline execution, CSV/JSON upload, raw/processed preview, JSON/CSV quality report export. |
 | **Exploratory Data Intelligence (M2)** | `/api/v1/eda/*` (9 endpoints below) | Read-only, cached (`_BoundedEdaCache`), paginated statistical, temporal, spatial, anomaly, and quality intelligence. |
+| **Traffic Forecasting (M3)** | `/api/v1/traffic/*` (8 endpoints) | `overview`, `sensors`, `observations`, `forecast` (`POST`, `HISTORICAL_BACKTEST`), `models`, `evaluation`, `comparison`, `actual-vs-predicted`. |
+| **AQ Forecasting (M4)** | `/api/v1/aq-forecast/*` (9 endpoints) | `overview`, `pollutants`, `stations`, `observations`, `forecast` (`POST`, `HISTORICAL_BACKTEST`), `actual-vs-predicted`, `evaluation`, `explainability`, `metadata`. |
 
 ### Module 2 Exploratory Data Intelligence Endpoints (`/api/v1/eda/*`)
 
@@ -424,21 +467,21 @@ npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
-### Results from the Latest Completed Validation Run (M2.9)
+### Results from the Latest Completed Verification Run (M4.9)
 
-*(Recorded from the verified M2.9 close-out validation snapshot; represents actual observed results on the validated environment rather than a guarantee for modified environments.)*
+*(Recorded from the verified M4.9 validation snapshot; represents actual observed results on the validated environment rather than a guarantee for modified environments.)*
 
 | Layer | Check | Observed Result |
 | --- | --- | --- |
-| **Backend** | `pytest` (unit + real-warehouse integration) | **`110 passed`** (exit `0`) |
+| **Backend** | `pytest` (unit + real-warehouse integration) | **`156 passed`** (exit `0`) |
 | **Backend** | `ruff check src backend tests` | **`All checks passed!`** (exit `0`) |
-| **Backend** | `mypy src backend` | **`0` issues across `65` source files** (exit `0`) |
+| **Backend** | `mypy src backend` | **`0` issues across `88` source files** (exit `0`) |
 | **Backend** | `pip check` | **`No broken requirements found.`** (exit `0`) |
-| **Frontend** | `vitest run` (`app.test.tsx` + `eda.test.tsx`) | **`16 passed (16)`** across `2` test files (exit `0`) |
+| **Frontend** | `vitest run` (`app.test.tsx` + `eda.test.tsx` + `traffic.test.tsx` + `aqForecast.test.tsx`) | **`19 passed (19)`** across `4` test files (exit `0`) |
 | **Frontend** | `tsc --noEmit` | **`0` TypeScript errors** (exit `0`) |
-| **Frontend** | `vite build` | **Production build succeeded** (entry `18.09 kB`, 5 EDI tabs lazy-split `8.43–14.53 kB`) |
-| **Integration** | OpenAPI route uniqueness & independent math audit | **`43` unique FastAPI routes**; **`27/27`** independent NumPy/SciPy/GeoPandas/Rasterio cross-checks passed |
-| **Live Browser QA** | Full-stack live verification (`127.0.0.1:5173` ↔ `:8000`) | All **7 top-level pages / 11 interactive dashboard views** (6 M1 pages + 5 Exploratory Intelligence tabs) verified with **`0` browser console errors**, **`0` failed HTTP `4xx`/`5xx` requests**, and **`0` horizontal overflow** on desktop (`1280×800`) and mobile (`390×844`) |
+| **Frontend** | `vite build` | **Production build succeeded** (`AirQualityForecasting` lazy chunk `22.24 kB` / `6.04 kB` gzipped) |
+| **Integration** | OpenAPI routes & M4.9 ground-truth audit | **`60` unique FastAPI routes**; `675` matched hours at OpenAQ station `8172` (`PARTIAL` status) |
+| **Live Browser QA** | M1–M4 live QA (`1440×900` & `390×844`) | `Overview`, `Exploratory Intelligence`, `Traffic Intelligence`, and `AQ Forecasting` verified live (`0` console/HTTP errors, `0` mobile overflow) |
 
 **Known Technical Considerations**:
 - `pytest` logs `1` upstream `StarletteDeprecationWarning` inside `fastapi/testclient.py` (`httpx` shortcut warning from FastAPI/Starlette, not project code).
@@ -475,8 +518,6 @@ npm --prefix frontend run build
 
 | Module | Domain | Target Geographic Scope | Status |
 | --- | --- | --- | --- |
-| **Module 3** | Traffic Congestion Forecasting | Benchmark City (`METR-LA` / `PEMS-BAY`, California) | `Planned` |
-| **Module 4** | Air Quality Forecasting | Primary City (Kolkata — OpenAQ / CPCB + ERA5) | `Planned` |
 | **Module 5** | Flood Susceptibility Mapping | Primary City (Kolkata — Copernicus DEM + Rainfall + Audited Flood Labels) | `Planned` |
 | **Module 6** | Accident Hotspot Detection | Benchmark City (`NYC Motor Vehicle Collisions` / `UK STATS19`) | `Planned` |
 | **Module 7** | Public Transport Demand Forecasting | Benchmark City (`NYC MTA` / `TfL NUMBAT`) | `Planned` |
@@ -493,6 +534,8 @@ npm --prefix frontend run build
 - **Research & Methodology**: [Dataset Research](docs/DATASET_RESEARCH.md) · [Dataset Feasibility](docs/DATASET_FEASIBILITY.md) · [ML Strategy](docs/ML_STRATEGY.md) · [Evaluation Protocol](docs/EVALUATION_PROTOCOL.md)
 - **Module 1 Engineering**: [Warehouse Architecture](docs/WAREHOUSE_ARCHITECTURE.md) · [API Architecture](docs/API_ARCHITECTURE.md) · [API Reference](docs/API_REFERENCE.md) · [Frontend Architecture](docs/FRONTEND_ARCHITECTURE.md) · [M1.7 Release Readiness](docs/M1_7_RELEASE_READINESS.md)
 - **Module 2 Exploratory Intelligence**: [Module 2 Plan](docs/MODULE_2_EXPLORATORY_DATA_INTELLIGENCE_PLAN.md) · [M2.6 Report](docs/M2_6_IMPLEMENTATION.md) · [M2.7 Report](docs/M2_7_IMPLEMENTATION.md) · [M2.8 Report](docs/M2_8_IMPLEMENTATION.md) · [Verified Kolkata Findings](docs/MODULE_2_FINDINGS.md) · [M2.9 Final Validation](docs/M2_9_FINAL_VALIDATION.md)
+- **Module 3 Traffic Forecasting**: [Module 3 Technical Documentation](docs/MODULE_3_TRAFFIC_FORECASTING.md)
+- **Module 4 Air Quality Forecasting**: [M4 Plan](docs/MODULE_4_AIR_QUALITY_FORECASTING_PLAN.md) · [M4.3 Features & EDA](docs/MODULE_4_STAGE_3_FEATURES_AND_EDA.md) · [M4.4 Baselines](docs/MODULE_4_STAGE_4_BASELINES.md) · [M4.9 Ground-Truth Audit](docs/MODULE_4_STAGE_9_GROUND_TRUTH_AUDIT.md) · [M4.9 Validation Report](docs/M4_9_GROUND_TRUTH_VALIDATION_REPORT.md) · [M4.9 Checkpoint](docs/M4_9_FINAL_CHECKPOINT.md)
 
 ---
 

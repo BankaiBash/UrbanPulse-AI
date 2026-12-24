@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   BarChart3,
+  Car,
   Compass,
   Database,
   LayoutDashboard,
@@ -25,6 +26,9 @@ const WeatherIntelligence = lazy(() =>
 const AirQualityIntelligence = lazy(() =>
   import('./pages/AirQualityIntelligence').then((m) => ({ default: m.AirQualityIntelligence })),
 );
+const AirQualityForecasting = lazy(() =>
+  import('./pages/AirQualityForecasting').then((m) => ({ default: m.AirQualityForecasting })),
+);
 const DataExplorer = lazy(() =>
   import('./pages/DataExplorer').then((m) => ({ default: m.DataExplorer })),
 );
@@ -34,22 +38,29 @@ const DataQualityLineage = lazy(() =>
 const ExploratoryIntelligence = lazy(() =>
   import('./pages/ExploratoryIntelligence').then((m) => ({ default: m.ExploratoryIntelligence })),
 );
+const TrafficIntelligence = lazy(() =>
+  import('./pages/TrafficIntelligence').then((m) => ({ default: m.TrafficIntelligence })),
+);
 
 export type PageId =
   | 'overview'
   | 'eda'
+  | 'traffic'
   | 'geospatial'
   | 'weather'
   | 'air-quality'
+  | 'aq-forecast'
   | 'explorer'
   | 'quality';
 
 const NAV_ITEMS: Array<{ id: PageId; label: string; icon: typeof LayoutDashboard }> = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'eda', label: 'Exploratory Intelligence', icon: BarChart3 },
+  { id: 'traffic', label: 'Traffic Intelligence', icon: Car },
   { id: 'geospatial', label: 'Geospatial Intelligence', icon: Map },
   { id: 'weather', label: 'Weather Intelligence', icon: ThermometerSun },
   { id: 'air-quality', label: 'Air Quality', icon: Wind },
+  { id: 'aq-forecast', label: 'AQ Forecasting', icon: Compass },
   { id: 'explorer', label: 'Data Explorer', icon: Database },
   { id: 'quality', label: 'Quality & Lineage', icon: ShieldCheck },
 ];
@@ -185,9 +196,11 @@ export default function App() {
           <Suspense fallback={<PageFallback />}>
             {page === 'overview' && <OverviewDashboard />}
             {page === 'eda' && <ExploratoryIntelligence />}
+            {page === 'traffic' && <TrafficIntelligence />}
             {page === 'geospatial' && <GeospatialIntelligence />}
             {page === 'weather' && <WeatherIntelligence />}
             {page === 'air-quality' && <AirQualityIntelligence />}
+            {page === 'aq-forecast' && <AirQualityForecasting />}
             {page === 'explorer' && <DataExplorer />}
             {page === 'quality' && <DataQualityLineage />}
           </Suspense>
