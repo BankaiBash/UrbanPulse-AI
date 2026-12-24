@@ -29,6 +29,9 @@ const AirQualityIntelligence = lazy(() =>
 const AirQualityForecasting = lazy(() =>
   import('./pages/AirQualityForecasting').then((m) => ({ default: m.AirQualityForecasting })),
 );
+const FloodSusceptibility = lazy(() =>
+  import('./pages/FloodSusceptibility').then((m) => ({ default: m.FloodSusceptibility })),
+);
 const DataExplorer = lazy(() =>
   import('./pages/DataExplorer').then((m) => ({ default: m.DataExplorer })),
 );
@@ -50,6 +53,7 @@ export type PageId =
   | 'weather'
   | 'air-quality'
   | 'aq-forecast'
+  | 'flood'
   | 'explorer'
   | 'quality';
 
@@ -61,6 +65,7 @@ const NAV_ITEMS: Array<{ id: PageId; label: string; icon: typeof LayoutDashboard
   { id: 'weather', label: 'Weather Intelligence', icon: ThermometerSun },
   { id: 'air-quality', label: 'Air Quality', icon: Wind },
   { id: 'aq-forecast', label: 'AQ Forecasting', icon: Compass },
+  { id: 'flood', label: 'Flood Susceptibility', icon: Map },
   { id: 'explorer', label: 'Data Explorer', icon: Database },
   { id: 'quality', label: 'Quality & Lineage', icon: ShieldCheck },
 ];
@@ -201,6 +206,7 @@ export default function App() {
             {page === 'weather' && <WeatherIntelligence />}
             {page === 'air-quality' && <AirQualityIntelligence />}
             {page === 'aq-forecast' && <AirQualityForecasting />}
+            {page === 'flood' && <FloodSusceptibility />}
             {page === 'explorer' && <DataExplorer />}
             {page === 'quality' && <DataQualityLineage />}
           </Suspense>

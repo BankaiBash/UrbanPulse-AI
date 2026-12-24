@@ -51,6 +51,14 @@ import type {
   AQPollutantsResponse,
   AQStationsResponse,
 } from '../types/aqForecast';
+import type {
+  FloodContributionsResponse,
+  FloodDistributionResponse,
+  FloodGeoJsonCollectionResponse,
+  FloodMethodologyResponse,
+  FloodOverviewResponse,
+  FloodTier,
+} from '../types/flood';
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) || '/api/v1';
 
@@ -473,4 +481,38 @@ export const urbanPulseApi = {
 
   getAqForecastMetadata: (signal?: AbortSignal) =>
     getJson<AQMetadataResponse>('/aq-forecast/metadata', signal),
+
+  // Module 5 — Kolkata Flood Susceptibility
+  getFloodOverview: (signal?: AbortSignal) =>
+    getJson<FloodOverviewResponse>('/flood/overview', signal),
+
+  getFloodWards: (options?: { tier?: FloodTier; limit?: number; signal?: AbortSignal }) => {
+    const qs = new URLSearchParams({ limit: String(options?.limit ?? 150) });
+    if (options?.tier) qs.set('tier', options.tier);
+    return getJson<FloodGeoJsonCollectionResponse>(`/flood/wards?${qs.toString()}`, options?.signal);
+  },
+
+  getFloodH3: (
+    resolution: 7 | 8 = 8,
+    options?: { tier?: FloodTier; limit?: number; signal?: AbortSignal },
+  ) => {
+    const qs = new URLSearchParams({
+      resolution: String(resolution),
+      limit: String(options?.limit ?? 1400),
+    });
+    if (options?.tier) qs.set('tier', options.tier);
+    return getJson<FloodGeoJsonCollectionResponse>(`/flood/h3?${qs.toString()}`, options?.signal);
+  },
+
+  getFloodDistribution: (signal?: AbortSignal) =>
+    getJson<FloodDistributionResponse>('/flood/distribution', signal),
+
+  getFloodContributions: (options?: { wardId?: string; limit?: number; signal?: AbortSignal }) => {
+    const qs = new URLSearchParams({ limit: String(options?.limit ?? 150) });
+    if (options?.wardId) qs.set('ward_id', options.wardId);
+    return getJson<FloodContributionsResponse>(`/flood/contributions?${qs.toString()}`, options?.signal);
+  },
+
+  getFloodMethodology: (signal?: AbortSignal) =>
+    getJson<FloodMethodologyResponse>('/flood/methodology', signal),
 };

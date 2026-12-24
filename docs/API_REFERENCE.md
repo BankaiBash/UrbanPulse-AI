@@ -68,3 +68,12 @@ Total registered routes: **51** (no duplicates).
 - `GET /api/v1/traffic/evaluation?dataset_id=metr_la` — Module 3.6 held-out test evaluation summary, regime slices, and residual statistics.
 - `GET /api/v1/traffic/comparison?dataset_id=metr_la&horizon_minutes=` — Cross-model test comparison vs. Persistence & Historical Average with underperformance findings.
 - `GET /api/v1/traffic/actual-vs-predicted?dataset_id=metr_la&sensor_id=&horizon_minutes=15&offset=0&limit=100` — Paginated actual-vs-predicted test series for representative sensors.
+
+## Module 5 Flood Susceptibility (`/api/v1/flood`, Read-Only Precomputed Index)
+- `GET /api/v1/flood/overview` — Kolkata flood susceptibility overview, `RULE_BASED_INDEX` provenance (`is_flood_probability=false`), coverage, and unavailable-factor disclosures.
+- `GET /api/v1/flood/wards?tier=&ward_id=&offset=0&limit=150` — Paginated ward-level susceptibility GeoJSON `FeatureCollection` preserving `NULL` unavailable fields.
+- `GET /api/v1/flood/h3?resolution=7|8&tier=&offset=0&limit=500` — Paginated H3 Res 7/8 susceptibility GeoJSON `FeatureCollection`.
+- `GET /api/v1/flood/features?level=wards|h3_res7|h3_res8&offset=0&limit=100` — Paginated terrain, rainfall, and `NULL` missing-layer feature values.
+- `GET /api/v1/flood/distribution` — Category tier counts and summary stats across wards and H3 grids.
+- `GET /api/v1/flood/contributions?ward_id=&offset=0&limit=50` — Exact additive factor contributions per ward and global mean shares.
+- `GET /api/v1/flood/methodology` — Weights, normalization, tier thresholds, sensitivity analysis, LOFO stability, spatial discontinuities, and limitations.

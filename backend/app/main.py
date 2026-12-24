@@ -22,6 +22,7 @@ if str(SRC_DIR) not in sys.path:
 from app.api.aq_forecast import router as aq_forecast_router  # noqa: E402
 from app.api.config import router as config_router  # noqa: E402
 from app.api.eda import router as eda_router  # noqa: E402
+from app.api.flood import router as flood_router  # noqa: E402
 from app.api.geospatial import router as geospatial_router  # noqa: E402
 from app.api.ingestion import router as ingestion_router  # noqa: E402
 from app.api.pipeline import router as pipeline_router  # noqa: E402
@@ -121,6 +122,7 @@ def create_app() -> FastAPI:
     application.include_router(eda_router)
     application.include_router(traffic_router)
     application.include_router(aq_forecast_router)
+    application.include_router(flood_router)
     return application
 
 
