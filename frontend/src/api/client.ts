@@ -59,6 +59,16 @@ import type {
   FloodOverviewResponse,
   FloodTier,
 } from '../types/flood';
+import type {
+  AccidentCoverageResponse,
+  AccidentGeoJsonCollectionResponse,
+  AccidentHotspotResponse,
+  AccidentMethodologyResponse,
+  AccidentOverviewResponse,
+  AccidentRelationshipsResponse,
+  AccidentRoadNetworkResponse,
+  AccidentTemporalResponse,
+} from '../types/accidents';
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) || '/api/v1';
 
@@ -515,4 +525,39 @@ export const urbanPulseApi = {
 
   getFloodMethodology: (signal?: AbortSignal) =>
     getJson<FloodMethodologyResponse>('/flood/methodology', signal),
+
+  // Module 6 — Road Accident Intelligence
+  getAccidentsOverview: (signal?: AbortSignal) =>
+    getJson<AccidentOverviewResponse>('/accidents/overview', signal),
+
+  getAccidentsCoverage: (signal?: AbortSignal) =>
+    getJson<AccidentCoverageResponse>('/accidents/coverage', signal),
+
+  getAccidentsWards: (options?: { limit?: number; signal?: AbortSignal }) => {
+    const qs = new URLSearchParams({ limit: String(options?.limit ?? 150) });
+    return getJson<AccidentGeoJsonCollectionResponse>(`/accidents/wards?${qs.toString()}`, options?.signal);
+  },
+
+  getAccidentsH3: (resolution: 7 | 8 = 8, options?: { limit?: number; signal?: AbortSignal }) => {
+    const qs = new URLSearchParams({
+      resolution: String(resolution),
+      limit: String(options?.limit ?? 1400),
+    });
+    return getJson<AccidentGeoJsonCollectionResponse>(`/accidents/h3?${qs.toString()}`, options?.signal);
+  },
+
+  getAccidentsHotspots: (signal?: AbortSignal) =>
+    getJson<AccidentHotspotResponse>('/accidents/hotspots', signal),
+
+  getAccidentsRoadNetwork: (signal?: AbortSignal) =>
+    getJson<AccidentRoadNetworkResponse>('/accidents/road-network', signal),
+
+  getAccidentsTemporal: (signal?: AbortSignal) =>
+    getJson<AccidentTemporalResponse>('/accidents/temporal', signal),
+
+  getAccidentsRelationships: (signal?: AbortSignal) =>
+    getJson<AccidentRelationshipsResponse>('/accidents/relationships', signal),
+
+  getAccidentsMethodology: (signal?: AbortSignal) =>
+    getJson<AccidentMethodologyResponse>('/accidents/methodology', signal),
 };

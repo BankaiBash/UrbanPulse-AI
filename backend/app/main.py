@@ -19,6 +19,7 @@ SRC_DIR = REPO_ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
+from app.api.accidents import router as accidents_router  # noqa: E402
 from app.api.aq_forecast import router as aq_forecast_router  # noqa: E402
 from app.api.config import router as config_router  # noqa: E402
 from app.api.eda import router as eda_router  # noqa: E402
@@ -123,6 +124,7 @@ def create_app() -> FastAPI:
     application.include_router(traffic_router)
     application.include_router(aq_forecast_router)
     application.include_router(flood_router)
+    application.include_router(accidents_router)
     return application
 
 

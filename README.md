@@ -8,9 +8,9 @@
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5%20Strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2563EB.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/Completed-Modules%201%E2%80%935-15803D)](docs/MODULE_5_FINAL_REPORT.md)
+[![Status](https://img.shields.io/badge/Completed-Modules%201%E2%80%935%20%7C%20M6%20Partial-15803D)](docs/MODULE_6_FINAL_REPORT.md)
 
-UrbanPulse AI is a modular, CPU-first urban data engineering, geospatial analytics, exploratory intelligence, traffic forecasting, Kolkata air-quality forecasting, and flood susceptibility platform designed to operate as a reproducible analytical foundation for city-scale decision support. Built with **Kolkata, India** as its primary study city and architected for multi-city extensibility, the repository currently delivers **Module 1 (Urban Data Engineering)**, **Module 2 (Exploratory Data Intelligence)**, **Module 3 (Traffic Congestion Forecasting on METR-LA Benchmark)**, **Module 4 (Kolkata Air Quality Forecasting · M4.9 `PARTIAL` Ground-Truth Validation)**, and **Module 5 (Kolkata Urban Flood Susceptibility Mapping · `RULE_BASED_INDEX`)** end to end — backed by a DuckDB warehouse, a **67-route** FastAPI service, and a **10-page** interactive React + TypeScript + Leaflet + Recharts command centre.
+UrbanPulse AI is a modular, CPU-first urban data engineering, geospatial analytics, exploratory intelligence, traffic forecasting, Kolkata air-quality forecasting, flood susceptibility, and road-accident readiness platform designed to operate as a reproducible analytical foundation for city-scale decision support. Built with **Kolkata, India** as its primary study city and architected for multi-city extensibility, the repository currently delivers **Module 1 (Urban Data Engineering)**, **Module 2 (Exploratory Data Intelligence)**, **Module 3 (Traffic Congestion Forecasting on METR-LA Benchmark)**, **Module 4 (Kolkata Air Quality Forecasting · M4.9 `PARTIAL` Ground-Truth Validation)**, **Module 5 (Kolkata Urban Flood Susceptibility Mapping · `RULE_BASED_INDEX`)**, and **Module 6 (Road Accident Intelligence · `PARTIAL` · `CASE_C_INSUFFICIENT_DATA`)** — backed by a DuckDB warehouse, a **77-route** FastAPI service, and an **11-page** interactive React + TypeScript + Leaflet + Recharts command centre.
 
 **Repository**: [https://github.com/BankaiBash/UrbanPulse-AI](https://github.com/BankaiBash/UrbanPulse-AI)  
 **Target Environment**: Windows 11 · Python 3.12+ *(verified locally on Python `3.13.6`)* · Node.js 20+ *(verified on `v25.9.0`)* · CPU-first (no GPU required)
@@ -44,8 +44,8 @@ UrbanPulse AI addresses these problems through a disciplined, staged engineering
 1. **Primary Study City — Kolkata, West Bengal, India** (`configs/cities/kolkata.yaml`, `EPSG:4326` / `EPSG:32645`, `Asia/Kolkata`): Chosen for its high urban density, pronounced tropical monsoon seasonality, low-lying Hooghly levee and East Kolkata Wetlands topography, and severe winter boundary-layer pollution dynamics.
 2. **Multi-City Benchmark Architecture (Planned for Future ML Modules)**: Rather than inventing synthetic Kolkata feeds where credible public telemetry does not exist (such as continuous road-loop traffic speeds, geocoded street crash logs, or hourly transit ridership), the architecture uses declarative city registries so future Modules 3, 6, and 7 can incorporate verified public benchmark datasets (e.g., `METR-LA` / `PEMS-BAY`, `NYC Motor Vehicle Collisions` / `UK STATS19`, `NYC MTA`) with explicit city and provenance badges.
 3. **Staged Delivery & Epistemic Integrity**:
-   - **Implemented & Verified**: Module 1 (`M1.1–M1.7`), Module 2 (`M2.1–M2.9`), Module 3 (`M3.1–M3.10`), Module 4 (`M4.1–M4.9`, M4.9 ground-truth validation `PARTIAL`), and Module 5 (`M5.1–M5.8`, transparent `RULE_BASED_INDEX`).
-   - **Planned (Not Yet Implemented)**: Modules 6–11 (accident hotspots, transit demand, full SHAP explainability, what-if simulation, tool-grounded assistant, MLOps/deployment).
+   - **Implemented & Verified**: Module 1 (`M1.1–M1.7`), Module 2 (`M2.1–M2.9`), Module 3 (`M3.1–M3.10`), Module 4 (`M4.1–M4.9`, M4.9 ground-truth validation `PARTIAL`), Module 5 (`M5.1–M5.8`, transparent `RULE_BASED_INDEX`), and Module 6 (`M6.1–M6.8`, **`PARTIAL`** · `CASE_C_INSUFFICIENT_DATA` engineering/API/dashboard infrastructure).
+   - **Planned (Not Yet Implemented)**: Modules 7–11 (transit demand, full SHAP explainability, what-if simulation, tool-grounded assistant, MLOps/deployment).
    - **Non-Negotiable Rules**: Zero fabricated metrics, explicit epistemic provenance (`REAL_OBSERVED`, `HISTORICAL`, `MODEL_PREDICTED`, `SIMULATED`, `BENCHMARK_CITY`), strict `NULL` preservation for unavailable datasets, and non-destructive anomaly flagging (`"Statistical Anomaly (Inspect)"`).
 
 ---
@@ -251,6 +251,14 @@ Implemented for **Kolkata, India** (`141` KMC wards, `195` H3 Res 7 cells, `1,36
 - **Honest Data Limitations**: **Zero observed flood labels exist** (`observed_flood_label = 100% NULL`), and **OSM drainage (`kolkata_waterways`), roads (`kolkata_roads`), and land cover / imperviousness (`ESA WorldCover`) are `100% NULL`** (HAND is not computed).
 - **API & Dashboard (`M5.6–M5.7`)**: `7` FastAPI endpoints under `/api/v1/flood/*` (`67` total routes) and the lazy-loaded `Flood Susceptibility` React page (`FloodSusceptibility.tsx`).
 
+### Module 6 — Road Accident Intelligence (`M6.1–M6.8` · `PARTIAL` · `CASE_C_INSUFFICIENT_DATA`)
+
+Implemented for **Kolkata, India** (`141` KMC wards, `195` H3 Res 7 cells, `1,365` H3 Res 8 cells) with **`PARTIAL`** status under **`CASE_C_INSUFFICIENT_DATA`** ([M6 Final Report](docs/MODULE_6_FINAL_REPORT.md)):
+
+- **Honest Data Availability (`UNAVAILABLE`)**: **Zero geocoded historical accident records exist** (`kolkata_accident_observations = 0` rows; MoRTH/NCRB provides annual city totals only without coordinates) and **OSM road-network data (`kolkata_roads`) is `UNAVAILABLE` (`0` rows / `100% NULL`)**. Accordingly, **no actual accident hotspot detection, severity distribution, or road-risk prediction is claimed or fabricated**.
+- **Engineering, EDA, Modelling & Evaluation Infrastructure (`M6.2–M6.5`)**: Built timestamp/coordinate validation, deterministic deduplication, `EPSG:32645` road/intersection metrics, 2D Gaussian KDE, Getis-Ord $G_i^*$, DBSCAN, Benjamini–Hochberg FDR correction, and relative road-risk exposure scoring (unit-tested on fixtures, strictly preserving `NULL` for Kolkata today; M3 `metr_la` excluded as out-of-city).
+- **API & Dashboard (`M6.6–M6.7`)**: `10` cached FastAPI endpoints under `/api/v1/accidents/*` (`overview`, `coverage`, `records`, `wards`, `h3`, `hotspots`, `road-network`, `temporal`, `relationships`, `methodology`; `77` total routes) and the lazy-loaded `Accident Intelligence` React page (`AccidentIntelligence.tsx` with Leaflet Ward/H3 switcher, `NULL` diagnostics, and 2024 ERA5 weather-hazard context).
+
 ---
 
 ## Datasets & Data Provenance
@@ -443,6 +451,7 @@ The FastAPI backend exposes **51 unique routes** (zero duplicates), all emitting
 | **Traffic Forecasting (M3)** | `/api/v1/traffic/*` (8 endpoints) | `overview`, `sensors`, `observations`, `forecast` (`POST`, `HISTORICAL_BACKTEST`), `models`, `evaluation`, `comparison`, `actual-vs-predicted`. |
 | **AQ Forecasting (M4)** | `/api/v1/aq-forecast/*` (9 endpoints) | `overview`, `pollutants`, `stations`, `observations`, `forecast` (`POST`, `HISTORICAL_BACKTEST`), `actual-vs-predicted`, `evaluation`, `explainability`, `metadata`. |
 | **Flood Susceptibility (M5)** | `/api/v1/flood/*` (7 endpoints) | `overview`, `wards`, `h3`, `features`, `distribution`, `contributions`, `methodology` (`RULE_BASED_INDEX`, `is_flood_probability=false`). |
+| **Accident Intelligence (M6)** | `/api/v1/accidents/*` (10 endpoints) | `overview`, `coverage`, `records`, `wards`, `h3`, `hotspots`, `road-network`, `temporal`, `relationships`, `methodology` (`CASE_C_INSUFFICIENT_DATA`). |
 
 ### Module 2 Exploratory Data Intelligence Endpoints (`/api/v1/eda/*`)
 
@@ -477,21 +486,21 @@ npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
-### Results from the Latest Completed Verification Run (M5.8)
+### Results from the Latest Completed Verification Run (M6.8)
 
-*(Recorded from the verified M5.8 validation snapshot; represents actual observed results on the validated environment rather than a guarantee for modified environments.)*
+*(Recorded from the verified M6.8 validation snapshot; represents actual observed results on the validated environment rather than a guarantee for modified environments.)*
 
 | Layer | Check | Observed Result |
 | --- | --- | --- |
-| **Backend** | `pytest` (unit + real-warehouse integration) | **`170 passed`** (exit `0`) |
+| **Backend** | `pytest` (unit + real-warehouse integration) | **`190 passed`** (exit `0`) |
 | **Backend** | `ruff check src backend tests` | **`All checks passed!`** (exit `0`) |
-| **Backend** | `mypy src backend` | **`0` issues across `97` source files** (exit `0`) |
+| **Backend** | `mypy src backend` | **`0` issues across `107` source files** (exit `0`) |
 | **Backend** | `pip check` | **`No broken requirements found.`** (exit `0`) |
-| **Frontend** | `vitest run` (`5` test files incl. `flood.test.tsx`) | **`21 passed (21)`** across `5` test files (exit `0`) |
+| **Frontend** | `vitest run` (`6` test files incl. `accidents.test.tsx`) | **`23 passed (23)`** across `6` test files (exit `0`) |
 | **Frontend** | `tsc --noEmit` | **`0` TypeScript errors** (exit `0`) |
-| **Frontend** | `vite build` | **Production build succeeded** (`FloodSusceptibility` lazy chunk `15.07 kB` / `4.43 kB` gzipped) |
-| **Integration** | OpenAPI routes & M5 independent audit | **`67` unique FastAPI routes**; `max_diff = 0.0` across `141` wards, `195` H3 Res 7, `1,365` H3 Res 8 |
-| **Live Browser QA** | M1–M5 live QA (`1440×900` & `390×844`) | `Overview`, `Traffic Intelligence`, `AQ Forecasting`, and `Flood Susceptibility` verified live (`0` console/HTTP errors, `0` mobile overflow) |
+| **Frontend** | `vite build` | **Production build succeeded** (`AccidentIntelligence` lazy chunk `15.17 kB` / `4.32 kB` gzipped) |
+| **Integration** | OpenAPI routes & M6 independent audit | **`77` unique FastAPI routes**; `0` accident rows, `141` wards & `1,365` H3 Res 8 cells with `100% NULL` scores |
+| **Live Browser QA** | M1–M6 live QA (`1440×900` & `390×844`) | `Overview`, `Flood Susceptibility`, and `Accident Intelligence` verified live (`0` console/HTTP errors, `0` mobile overflow) |
 
 **Known Technical Considerations**:
 - `pytest` logs `1` upstream `StarletteDeprecationWarning` inside `fastapi/testclient.py` (`httpx` shortcut warning from FastAPI/Starlette, not project code).
@@ -528,7 +537,7 @@ npm --prefix frontend run build
 
 | Module | Domain | Target Geographic Scope | Status |
 | --- | --- | --- | --- |
-| **Module 6** | Accident Hotspot Detection | Benchmark City (`NYC Motor Vehicle Collisions` / `UK STATS19`) | `Planned` |
+| **Module 6** | Road Accident Intelligence (`CASE_C_INSUFFICIENT_DATA`) | Kolkata (`141` wards, `1,365` H3 Res 8; awaiting crash/OSM data) | `Partial` |
 | **Module 7** | Public Transport Demand Forecasting | Benchmark City (`NYC MTA` / `TfL NUMBAT`) | `Planned` |
 | **Module 8** | Explainable AI (SHAP) | Multi-City (attached to M3–M7 trained models) | `Planned` |
 | **Module 9** | What-If Scenario Simulation | Multi-City (explicitly tagged `SIMULATED` with OOD bounds) | `Planned` |
@@ -546,6 +555,7 @@ npm --prefix frontend run build
 - **Module 3 Traffic Forecasting**: [Module 3 Technical Documentation](docs/MODULE_3_TRAFFIC_FORECASTING.md)
 - **Module 4 Air Quality Forecasting**: [M4 Plan](docs/MODULE_4_AIR_QUALITY_FORECASTING_PLAN.md) · [M4.3 Features & EDA](docs/MODULE_4_STAGE_3_FEATURES_AND_EDA.md) · [M4.4 Baselines](docs/MODULE_4_STAGE_4_BASELINES.md) · [M4.9 Ground-Truth Audit](docs/MODULE_4_STAGE_9_GROUND_TRUTH_AUDIT.md) · [M4.9 Validation Report](docs/M4_9_GROUND_TRUTH_VALIDATION_REPORT.md) · [M4.9 Checkpoint](docs/M4_9_FINAL_CHECKPOINT.md)
 - **Module 5 Flood Susceptibility**: [M5 Data Audit](docs/MODULE_5_DATA_AUDIT.md) · [M5 Data Engineering](docs/MODULE_5_DATA_ENGINEERING.md) · [M5 EDA](docs/MODULE_5_EDA.md) · [M5 Modelling](docs/MODULE_5_MODELLING.md) · [M5 Evaluation](docs/MODULE_5_EVALUATION.md) · [M5 Final Report](docs/MODULE_5_FINAL_REPORT.md)
+- **Module 6 Road Accident Intelligence**: [M6 Data Audit](docs/MODULE_6_DATA_AUDIT.md) · [M6 Data Engineering](docs/MODULE_6_DATA_ENGINEERING.md) · [M6 EDA](docs/MODULE_6_EDA.md) · [M6 Modelling](docs/MODULE_6_MODELLING.md) · [M6 Evaluation](docs/MODULE_6_EVALUATION.md) · [M6 Final Report](docs/MODULE_6_FINAL_REPORT.md)
 
 ---
 

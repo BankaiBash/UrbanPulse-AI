@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import {
+  AlertTriangle,
   BarChart3,
   Car,
   Compass,
@@ -32,6 +33,9 @@ const AirQualityForecasting = lazy(() =>
 const FloodSusceptibility = lazy(() =>
   import('./pages/FloodSusceptibility').then((m) => ({ default: m.FloodSusceptibility })),
 );
+const AccidentIntelligence = lazy(() =>
+  import('./pages/AccidentIntelligence').then((m) => ({ default: m.AccidentIntelligence })),
+);
 const DataExplorer = lazy(() =>
   import('./pages/DataExplorer').then((m) => ({ default: m.DataExplorer })),
 );
@@ -54,6 +58,7 @@ export type PageId =
   | 'air-quality'
   | 'aq-forecast'
   | 'flood'
+  | 'accidents'
   | 'explorer'
   | 'quality';
 
@@ -66,6 +71,7 @@ const NAV_ITEMS: Array<{ id: PageId; label: string; icon: typeof LayoutDashboard
   { id: 'air-quality', label: 'Air Quality', icon: Wind },
   { id: 'aq-forecast', label: 'AQ Forecasting', icon: Compass },
   { id: 'flood', label: 'Flood Susceptibility', icon: Map },
+  { id: 'accidents', label: 'Accident Intelligence', icon: AlertTriangle },
   { id: 'explorer', label: 'Data Explorer', icon: Database },
   { id: 'quality', label: 'Quality & Lineage', icon: ShieldCheck },
 ];
@@ -207,6 +213,7 @@ export default function App() {
             {page === 'air-quality' && <AirQualityIntelligence />}
             {page === 'aq-forecast' && <AirQualityForecasting />}
             {page === 'flood' && <FloodSusceptibility />}
+            {page === 'accidents' && <AccidentIntelligence />}
             {page === 'explorer' && <DataExplorer />}
             {page === 'quality' && <DataQualityLineage />}
           </Suspense>

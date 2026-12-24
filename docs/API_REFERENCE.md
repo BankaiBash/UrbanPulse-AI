@@ -77,3 +77,15 @@ Total registered routes: **51** (no duplicates).
 - `GET /api/v1/flood/distribution` — Category tier counts and summary stats across wards and H3 grids.
 - `GET /api/v1/flood/contributions?ward_id=&offset=0&limit=50` — Exact additive factor contributions per ward and global mean shares.
 - `GET /api/v1/flood/methodology` — Weights, normalization, tier thresholds, sensitivity analysis, LOFO stability, spatial discontinuities, and limitations.
+
+## Accident Intelligence (Module 6.6)
+- `GET /api/v1/accidents/overview` — Accident intelligence overview (`CASE_C_INSUFFICIENT_DATA`, `0` observations, `141` wards, `1,365` H3 Res 8 cells, missing inputs).
+- `GET /api/v1/accidents/coverage` — Geographic coverage percentages, ward area, and CRS metadata (`EPSG:4326` / `EPSG:32645`).
+- `GET /api/v1/accidents/records` — Paginated historical accident observations (`0` rows / `UNAVAILABLE` for Kolkata; never fabricated).
+- `GET /api/v1/accidents/wards` — Paginated ward-level accident & road-network GeoJSON (`141` KMC wards, optional `ward_id` filter; `NULL` preserved).
+- `GET /api/v1/accidents/h3` — Paginated H3-level accident & road-network GeoJSON (`resolution=7` or `8`).
+- `GET /api/v1/accidents/hotspots` — Hotspot detection & statistical significance status (`UNAVAILABLE_INSUFFICIENT_DATA` for Kolkata).
+- `GET /api/v1/accidents/road-network` — Road-network availability & missingness (`kolkata_roads = 0` rows).
+- `GET /api/v1/accidents/temporal` — Temporal accident pattern status (`UNAVAILABLE` when `0` timestamps exist).
+- `GET /api/v1/accidents/relationships` — 2024 ERA5 weather-hazard context (`8,784` h) and traffic exclusion (`metr_la` excluded).
+- `GET /api/v1/accidents/methodology` — Methodology (`CASE_C_INSUFFICIENT_DATA`), data provenance, required inputs, and hotspot vs. road-risk distinction.
