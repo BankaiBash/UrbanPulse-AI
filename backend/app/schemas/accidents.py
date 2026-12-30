@@ -65,6 +65,7 @@ class AccidentHotspotResponse(BaseModel):
     statistical_significance_status: str
     fdr_bh_applied: bool
     summary: dict[str, Any]
+    road_risk_evaluation: dict[str, Any] = Field(default_factory=dict)
     note: str
 
 
@@ -74,6 +75,13 @@ class AccidentRoadNetworkResponse(BaseModel):
     wards_with_roads: int
     h3_res7_with_roads: int
     h3_res8_with_roads: int
+    sample_size: int = 0
+    total_length_km: float = 0.0
+    highway_class_counts: dict[str, int] = Field(default_factory=dict)
+    attribute_completeness_pct: dict[str, float] = Field(default_factory=dict)
+    ward_road_density_stats: dict[str, Any] = Field(default_factory=dict)
+    ward_intersection_density_stats: dict[str, Any] = Field(default_factory=dict)
+    ward_road_density_morans_i: dict[str, Any] = Field(default_factory=dict)
     recommended_source: str
     note: str
 

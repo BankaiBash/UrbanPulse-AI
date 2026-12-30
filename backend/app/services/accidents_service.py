@@ -93,7 +93,10 @@ def get_accidents_overview() -> AccidentOverviewResponse:
         h3_res8_count=int(outputs["h3_res8"]["row_count"]),
         missing_inputs=list(m6_2["missing_inputs"]),
         disclaimer=(
-            "Kolkata has 0 geocoded accident records and 0 OSM road-network rows. "
+            "Kolkata OSM road network is available for structural road-exposure analysis (CASE_B_RELATIVE_ROAD_RISK). "
+            "Geocoded accident records remain UNAVAILABLE (0 rows); no accident hotspots or crash probabilities are claimed."
+            if m6_4["roads_available"]
+            else "Kolkata has 0 geocoded accident records and 0 OSM road-network rows. "
             "No accident hotspots or road-risk probabilities are fabricated."
         ),
     )
@@ -184,17 +187,24 @@ def get_hotspots_summary() -> AccidentHotspotResponse:
     m6_4 = _read_json(_reports_accidents_dir() / "m6_4_modelling_metadata.json")
     m6_5 = _read_json(_reports_accidents_dir() / "m6_5_evaluation_report.json")
     hist_eval = m6_5["historical_hotspot_evaluation"]
+    road_eval = m6_5.get("relative_road_risk_evaluation", {})
+    out_type = (
+        "OBSERVED_ACCIDENT_HOTSPOT"
+        if m6_4["accidents_available"]
+        else ("RELATIVE_ROAD_EXPOSURE_NOT_ACCIDENT_HOTSPOT" if m6_4["roads_available"] else "UNAVAILABLE_INSUFFICIENT_DATA")
+    )
     return AccidentHotspotResponse(
         modelling_case=str(m6_4["selected_case"]),
-        output_type="UNAVAILABLE_INSUFFICIENT_DATA" if not m6_4["accidents_available"] else "OBSERVED_ACCIDENT_HOTSPOT",
+        output_type=out_type,
         accidents_available=bool(m6_4["accidents_available"]),
         roads_available=bool(m6_4["roads_available"]),
         statistical_significance_status=str(hist_eval["status"]),
         fdr_bh_applied=hist_eval["status"] == "AVAILABLE",
         summary=hist_eval,
+        road_risk_evaluation=road_eval,
         note=(
-            "Historical hotspots (Getis-Ord Gi*, BH-FDR, DBSCAN) are UNAVAILABLE because 0 Kolkata accident records exist. "
-            "Relative road-risk estimates are strictly distinct from observed accident hotspots."
+            "Historical hotspots (Getis-Ord Gi*, BH-FDR, DBSCAN) remain UNAVAILABLE (0 Kolkata accident records). "
+            "Relative road-risk exposure (CASE_B_RELATIVE_ROAD_RISK) is structural road exposure only, NOT accident hotspot detection."
         ),
     )
 
@@ -208,6 +218,13 @@ def get_road_network_analysis() -> AccidentRoadNetworkResponse:
         wards_with_roads=int(rn["wards_with_roads"]),
         h3_res7_with_roads=int(rn["h3_res7_with_roads"]),
         h3_res8_with_roads=int(rn["h3_res8_with_roads"]),
+        sample_size=int(rn.get("sample_size", 0)),
+        total_length_km=float(rn.get("total_length_km", 0.0)),
+        highway_class_counts={str(k): int(v) for k, v in rn.get("highway_class_counts", {}).items()},
+        attribute_completeness_pct={str(k): float(v) for k, v in rn.get("attribute_completeness_pct", {}).items()},
+        ward_road_density_stats=dict(rn.get("ward_road_density_stats", {})),
+        ward_intersection_density_stats=dict(rn.get("ward_intersection_density_stats", {})),
+        ward_road_density_morans_i=dict(rn.get("ward_road_density_morans_i", {})),
         recommended_source="Geofabrik Eastern Zone India (eastern-zone-latest.osm.pbf, ODbL)",
         note=str(rn["limitation"]),
     )

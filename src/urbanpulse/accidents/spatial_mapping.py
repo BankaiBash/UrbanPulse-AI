@@ -75,6 +75,8 @@ def compute_road_network_metrics(
         "arterial_road_length_km",
         "intersection_count",
         "intersection_density_per_km2",
+        "lit_tag_coverage_pct",
+        "road_connectivity_beta",
     )
     if roads_gdf is None or roads_gdf.empty:
         base["road_data_available"] = False
@@ -120,6 +122,12 @@ def compute_road_network_metrics(
                 arterial_km = 0.0
 
         inter_cnt = int(inter_gdf.within(geom).sum()) if not inter_gdf.empty else 0
+        lit_pct = (
+            round(float(clipped["lit"].notna().mean() * 100.0), 2)
+            if ("lit" in clipped.columns and not clipped.empty)
+            else None
+        )
+        beta_idx = round(float(len(clipped)) / max(1, inter_cnt), 4) if not clipped.empty else None
         rows.append(
             {
                 id_col: zone_id,
@@ -129,6 +137,8 @@ def compute_road_network_metrics(
                 "arterial_road_length_km": round(arterial_km, 4),
                 "intersection_count": float(inter_cnt),
                 "intersection_density_per_km2": round(inter_cnt / area_km2, 4) if area_km2 > 0 else None,
+                "lit_tag_coverage_pct": lit_pct,
+                "road_connectivity_beta": beta_idx,
             }
         )
     return pd.DataFrame(rows)

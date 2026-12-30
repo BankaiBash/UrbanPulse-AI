@@ -173,7 +173,7 @@ describe('AccidentIntelligence page', () => {
       expect(screen.getByText('KMC Ward 046')).toBeInTheDocument();
     });
 
-    expect(screen.getAllByText('Unavailable (NULL)').length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByText('Unavailable (NULL)').length).toBeGreaterThanOrEqual(2);
 
     fireEvent.click(screen.getByRole('button', { name: 'H3 Res 7 (195)' }));
     await waitFor(() => {

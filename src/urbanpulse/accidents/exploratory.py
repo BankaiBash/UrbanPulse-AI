@@ -322,12 +322,60 @@ def run_m6_exploratory_analysis(*, root: Path | None = None) -> dict[str, Any]:
     _render_coverage_svg(wards_gdf, cov_svg)
     _render_weather_hazard_svg(weather_ctx["monthly"], wx_svg)
 
+    roads_manifest_path = paths.data_processed / "geospatial" / "roads" / "kolkata_roads_manifest.json"
+    roads_avail = bool(wards_gdf["road_data_available"].any())
+    if roads_avail:
+        import json as _json
+
+        rmeta = _json.loads(roads_manifest_path.read_text(encoding="utf-8")) if roads_manifest_path.exists() else {}
+        rd_morans = compute_morans_i_from_geodataframe(
+            wards_gdf,
+            "road_density_km_per_km2",
+            provenance=prov,
+            unit="km/km2",
+            weights_type="queen_contiguity",
+            permutations=199,
+            random_seed=42,
+        )
+        road_network_summary: dict[str, Any] = {
+            "status": "AVAILABLE",
+            "sample_size": int(rmeta.get("clipped_ward_road_count", 0)),
+            "total_length_km": float(rmeta.get("total_length_km", 0.0)),
+            "highway_class_counts": rmeta.get("highway_class_counts", {}),
+            "attribute_completeness_pct": rmeta.get("attribute_completeness_pct", {}),
+            "wards_with_roads": int(wards_gdf["road_data_available"].sum()),
+            "h3_res7_with_roads": int(h3_res7_gdf["road_data_available"].sum()),
+            "h3_res8_with_roads": int(h3_res8_gdf["road_data_available"].sum()),
+            "ward_road_density_stats": _summarize_numeric(
+                wards_gdf["road_density_km_per_km2"], variable="road_density_km_per_km2", unit="km/km2"
+            ),
+            "ward_intersection_density_stats": _summarize_numeric(
+                wards_gdf["intersection_density_per_km2"], variable="intersection_density_per_km2", unit="count/km2"
+            ),
+            "ward_road_density_morans_i": {
+                "morans_i": round(float(rd_morans.morans_i), 4) if rd_morans.morans_i is not None else None,
+                "z_score": round(float(rd_morans.z_score_perm), 4) if rd_morans.z_score_perm is not None else None,
+                "p_value": round(float(rd_morans.pseudo_p_value), 6) if rd_morans.pseudo_p_value is not None else None,
+                "classification": rd_morans.clustering_pattern,
+            },
+            "limitation": "OSM road geometry & highway classes available; sparse lanes/maxspeed/lit tags preserved as NULL where missing.",
+        }
+    else:
+        road_network_summary = {
+            "status": "UNAVAILABLE",
+            "sample_size": 0,
+            "wards_with_roads": int(wards_gdf["road_data_available"].sum()),
+            "h3_res7_with_roads": int(h3_res7_gdf["road_data_available"].sum()),
+            "h3_res8_with_roads": int(h3_res8_gdf["road_data_available"].sum()),
+            "limitation": "kolkata_roads has 0 rows (Overpass API timeout in M1.3). Road class & intersection distributions cannot be computed.",
+        }
+
     report = {
         "stage": "M6_3_Exploratory_Accident_and_Road_Network_Analysis",
         "city_id": "kolkata",
         "generated_at_utc": datetime.now(UTC).isoformat(),
         "accident_observations_available": not obs_df.empty,
-        "road_network_available": bool(wards_gdf["road_data_available"].any()),
+        "road_network_available": roads_avail,
         "temporal_patterns": analyze_accident_temporal_patterns(obs_df),
         "severity_distribution": analyze_accident_severity(obs_df),
         "kde_hotspots": compute_kde_hotspots(obs_df),
@@ -339,14 +387,7 @@ def run_m6_exploratory_analysis(*, root: Path | None = None) -> dict[str, Any]:
         "accident_getis_ord_gi_star_wards": compute_getis_ord_gi_star(
             wards_gdf, value_col="accident_count", id_col="ward_id"
         ),
-        "road_network_summary": {
-            "status": "UNAVAILABLE",
-            "sample_size": 0,
-            "wards_with_roads": int(wards_gdf["road_data_available"].sum()),
-            "h3_res7_with_roads": int(h3_res7_gdf["road_data_available"].sum()),
-            "h3_res8_with_roads": int(h3_res8_gdf["road_data_available"].sum()),
-            "limitation": "kolkata_roads has 0 rows (Overpass API timeout in M1.3). Road class & intersection distributions cannot be computed.",
-        },
+        "road_network_summary": road_network_summary,
         "spatial_grid_readiness": {
             "ward_count": int(len(wards_gdf)),
             "total_area_km2": round(float(wards_gdf["area_km2"].sum()), 3),

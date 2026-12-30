@@ -13,7 +13,9 @@ def test_m6_3_exploratory_analysis_end_to_end() -> None:
     report = run_m6_exploratory_analysis(root=root)
 
     assert report["accident_observations_available"] is False
-    assert report["road_network_available"] is False
+    assert report["road_network_available"] is True
+    assert report["road_network_summary"]["status"] == "AVAILABLE"
+    assert report["road_network_summary"]["sample_size"] > 30000
     assert report["temporal_patterns"]["status"] == "UNAVAILABLE"
     assert report["severity_distribution"]["status"] == "UNAVAILABLE"
     assert report["kde_hotspots"]["status"] == "UNAVAILABLE"

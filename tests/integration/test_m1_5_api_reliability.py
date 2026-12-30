@@ -136,7 +136,8 @@ def test_invalid_query_parameters_return_400_or_422():
 
 
 def test_missing_osm_summaries_return_404():
-    assert client.get("/api/v1/geospatial/roads/summary").status_code == 404
+    roads_resp = client.get("/api/v1/geospatial/roads/summary")
+    assert roads_resp.status_code == 200
     assert client.get("/api/v1/geospatial/waterways/summary").status_code == 404
 
 

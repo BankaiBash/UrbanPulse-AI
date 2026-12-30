@@ -16,21 +16,21 @@ def test_m6_2_accident_data_engineering_end_to_end() -> None:
     manifest = run_m6_data_engineering(root=root)
 
     assert manifest["accident_quality_report"]["availability_status"] == "UNAVAILABLE"
-    assert manifest["roads_available"] is False
+    assert manifest["roads_available"] is True
     assert manifest["outputs"]["observations"]["row_count"] == 0
     assert manifest["outputs"]["wards"]["row_count"] == 141
     assert manifest["outputs"]["h3_res7"]["row_count"] == 195
     assert manifest["outputs"]["h3_res8"]["row_count"] == 1365
-    assert len(manifest["missing_inputs"]) == 4
+    assert len(manifest["missing_inputs"]) == 3
 
     obs_df = pd.read_parquet(root / manifest["outputs"]["observations"]["parquet"])
     assert obs_df.empty
 
     wards_gdf = gpd.read_parquet(root / manifest["outputs"]["wards"]["parquet"])
     assert len(wards_gdf) == 141
-    assert (~wards_gdf["road_data_available"]).all()
-    assert wards_gdf["road_length_km"].isna().all()
-    assert wards_gdf["intersection_count"].isna().all()
+    assert wards_gdf["road_data_available"].all()
+    assert wards_gdf["road_length_km"].notna().all()
+    assert wards_gdf["intersection_count"].notna().all()
     assert (~wards_gdf["accident_data_available"]).all()
     assert wards_gdf["accident_count"].isna().all()
 

@@ -151,10 +151,23 @@ export function AccidentIntelligence() {
         const props = (feature?.properties ?? {}) as AccidentFeatureProperties;
         const key = props.ward_id ?? props.h3_index;
         const isSelected = selectedKey !== undefined && key === selectedKey;
-        const hasData = props.accident_data_available || props.road_data_available;
+        const risk = props.relative_road_risk_index;
+        let fillColor = '#CBD5E1';
+        if (risk !== null && risk !== undefined) {
+          fillColor =
+            risk >= 0.6
+              ? '#DC2626'
+              : risk >= 0.4
+              ? '#F97316'
+              : risk >= 0.2
+              ? '#F59E0B'
+              : '#10B981';
+        } else if (props.road_data_available) {
+          fillColor = '#3B82F6';
+        }
         return {
-          fillColor: hasData ? '#3B82F6' : '#CBD5E1',
-          fillOpacity: hasData ? 0.65 : 0.45,
+          fillColor,
+          fillOpacity: risk !== null && risk !== undefined ? 0.65 : 0.45,
           color: isSelected ? '#0F172A' : '#64748B',
           weight: isSelected ? 2.4 : 0.9,
         };
@@ -163,9 +176,11 @@ export function AccidentIntelligence() {
         const props = (feature.properties ?? {}) as AccidentFeatureProperties;
         const label = props.ward_id ? `Ward ${props.ward_id}` : `H3 ${props.h3_index}`;
         const accTxt = props.accident_count == null ? 'Unavailable (NULL)' : String(props.accident_count);
-        const roadTxt = props.road_length_km == null ? 'Unavailable (NULL)' : `${props.road_length_km} km`;
+        const roadTxt = props.road_length_km == null ? 'Unavailable (NULL)' : `${props.road_length_km.toFixed(2)} km`;
+        const riskTxt =
+          props.relative_road_risk_index == null ? 'Unavailable (NULL)' : props.relative_road_risk_index.toFixed(3);
         layer.bindTooltip(
-          `<strong>${label}</strong><br/>Accidents: ${accTxt}<br/>Road Length: ${roadTxt}`,
+          `<strong>${label}</strong><br/>Road Exposure Index: ${riskTxt}<br/>Road Length: ${roadTxt}<br/>Accidents: ${accTxt}`,
           { sticky: true },
         );
         layer.on('click', () => setSelectedProps(props));
@@ -288,15 +303,21 @@ export function AccidentIntelligence() {
           </div>
 
           {/* Map Legend */}
-          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 pt-1">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-[#CBD5E1] border border-slate-500 inline-block" />
-              Verified Boundary · Accident &amp; Road Data Unavailable (NULL)
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-[#3B82F6] border border-slate-700 inline-block" />
-              Populated Accident / Road Zone (None currently ingested)
-            </span>
+          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 pt-1">
+            {overview.roads_available ? (
+              <>
+                <span className="font-semibold text-slate-700">Relative Road Exposure (NOT Accident Hotspots):</span>
+                <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-[#10B981] inline-block" /> &lt;0.20</span>
+                <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-[#F59E0B] inline-block" /> 0.20–0.40</span>
+                <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-[#F97316] inline-block" /> 0.40–0.60</span>
+                <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-[#DC2626] inline-block" /> &ge;0.60</span>
+              </>
+            ) : (
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-sm bg-[#CBD5E1] border border-slate-500 inline-block" />
+                Verified Boundary · Accident &amp; Road Data Unavailable (NULL)
+              </span>
+            )}
           </div>
         </div>
 
@@ -322,12 +343,18 @@ export function AccidentIntelligence() {
                 {selectedProps.hotspot_z_score ?? 'Unavailable (NULL)'}
               </dd>
               <dt className="text-slate-500">Road Risk Index</dt>
-              <dd className="font-mono text-amber-800 text-right">
-                {selectedProps.relative_road_risk_index ?? 'Unavailable (NULL)'}
+              <dd className="font-mono text-slate-900 text-right">
+                {selectedProps.relative_road_risk_index != null
+                  ? selectedProps.relative_road_risk_index.toFixed(4)
+                  : 'Unavailable (NULL)'}
               </dd>
               <dt className="text-slate-500">Road Length (km)</dt>
-              <dd className="font-mono text-amber-800 text-right">
-                {selectedProps.road_length_km ?? 'Unavailable (NULL)'}
+              <dd className="font-mono text-slate-900 text-right">
+                {selectedProps.road_length_km != null ? selectedProps.road_length_km.toFixed(2) : 'Unavailable (NULL)'}
+              </dd>
+              <dt className="text-slate-500">Intersections</dt>
+              <dd className="font-mono text-slate-900 text-right">
+                {selectedProps.intersection_count != null ? selectedProps.intersection_count : 'Unavailable (NULL)'}
               </dd>
               <dt className="text-slate-500">2024 Wet Hours (ERA5)</dt>
               <dd className="font-mono text-slate-900 text-right">

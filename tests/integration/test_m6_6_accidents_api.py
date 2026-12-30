@@ -20,10 +20,10 @@ def test_accidents_overview_coverage_records_and_methodology(client: TestClient)
     assert ov.status_code == 200
     ov_data = ov.json()
     assert ov_data["city_id"] == "kolkata"
-    assert ov_data["modelling_case"] == "CASE_C_INSUFFICIENT_DATA"
+    assert ov_data["modelling_case"] == "CASE_B_RELATIVE_ROAD_RISK"
     assert ov_data["availability_status"] == "UNAVAILABLE"
     assert ov_data["accidents_available"] is False
-    assert ov_data["roads_available"] is False
+    assert ov_data["roads_available"] is True
     assert ov_data["supervised_ml_feasible"] is False
     assert ov_data["observation_count"] == 0
     assert ov_data["ward_count"] == 141
@@ -42,7 +42,7 @@ def test_accidents_overview_coverage_records_and_methodology(client: TestClient)
 
     meth = client.get("/api/v1/accidents/methodology")
     assert meth.status_code == 200
-    assert meth.json()["modelling_case"] == "CASE_C_INSUFFICIENT_DATA"
+    assert meth.json()["modelling_case"] == "CASE_B_RELATIVE_ROAD_RISK"
     assert meth.json()["null_semantics_verified"] is True
 
 
@@ -55,7 +55,8 @@ def test_accidents_spatial_hotspots_roads_temporal_and_relationships(client: Tes
     assert w_data["pagination"]["total"] == 141
     assert w_data["pagination"]["returned"] == 10
     assert w_data["features"][0]["properties"]["hotspot_z_score"] is None
-    assert w_data["features"][0]["properties"]["road_length_km"] is None
+    assert w_data["features"][0]["properties"]["road_length_km"] is not None
+    assert w_data["features"][0]["properties"]["relative_road_risk_index"] is not None
 
     h3 = client.get("/api/v1/accidents/h3", params={"resolution": 7, "limit": 20})
     assert h3.status_code == 200
@@ -64,10 +65,12 @@ def test_accidents_spatial_hotspots_roads_temporal_and_relationships(client: Tes
     hot = client.get("/api/v1/accidents/hotspots")
     assert hot.status_code == 200
     assert hot.json()["statistical_significance_status"] == "UNAVAILABLE"
+    assert hot.json()["output_type"] == "RELATIVE_ROAD_EXPOSURE_NOT_ACCIDENT_HOTSPOT"
 
     rn = client.get("/api/v1/accidents/road-network")
     assert rn.status_code == 200
-    assert rn.json()["roads_available"] is False
+    assert rn.json()["roads_available"] is True
+    assert rn.json()["total_length_km"] > 4000.0
 
     tp = client.get("/api/v1/accidents/temporal")
     assert tp.status_code == 200

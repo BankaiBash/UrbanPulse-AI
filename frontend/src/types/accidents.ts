@@ -48,7 +48,12 @@ export interface AccidentFeatureProperties {
   cell_area_km2?: number | null;
   road_data_available: boolean;
   road_length_km: number | null;
+  road_density_km_per_km2?: number | null;
+  arterial_road_length_km?: number | null;
   intersection_count: number | null;
+  intersection_density_per_km2?: number | null;
+  lit_tag_coverage_pct?: number | null;
+  road_connectivity_beta?: number | null;
   accident_data_available: boolean;
   accident_count: number | null;
   hotspot_z_score?: number | null;
@@ -80,6 +85,7 @@ export interface AccidentHotspotResponse {
   statistical_significance_status: string;
   fdr_bh_applied: boolean;
   summary: Record<string, unknown>;
+  road_risk_evaluation?: Record<string, unknown>;
   note: string;
 }
 
@@ -89,6 +95,13 @@ export interface AccidentRoadNetworkResponse {
   wards_with_roads: number;
   h3_res7_with_roads: number;
   h3_res8_with_roads: number;
+  sample_size?: number;
+  total_length_km?: number;
+  highway_class_counts?: Record<string, number>;
+  attribute_completeness_pct?: Record<string, number>;
+  ward_road_density_stats?: Record<string, unknown>;
+  ward_intersection_density_stats?: Record<string, unknown>;
+  ward_road_density_morans_i?: Record<string, unknown>;
   recommended_source: string;
   note: string;
 }

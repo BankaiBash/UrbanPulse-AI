@@ -139,6 +139,7 @@ def compute_relative_road_risk_index(
         + w["intersection_density_per_km2"] * _minmax(inter_d)
     )
     out["relative_road_risk_index"] = np.round(score, 4)
+    out["hotspot_z_score"] = pd.Series([None] * len(out), dtype="float64")
     out["modelling_case"] = "CASE_B_RELATIVE_ROAD_RISK"
     out["output_type"] = "RELATIVE_ROAD_EXPOSURE_NOT_ACCIDENT_HOTSPOT"
 
@@ -205,9 +206,11 @@ def run_m6_modelling(*, root: Path | None = None) -> dict[str, Any]:
         "roads_available": roads_available,
         "supervised_ml_feasible": False,
         "reason": (
-            "CASE_C_INSUFFICIENT_DATA selected: Kolkata has 0 geocoded accident records "
-            "and 0 OSM road-network rows. Neither CASE A (historical hotspot detection) "
-            "nor CASE B (road-risk exposure index) can be computed without fabricating data."
+            "CASE_B_RELATIVE_ROAD_RISK selected: Kolkata OSM road network is available "
+            "(structural road-exposure index computed across 141 wards and 1,365 H3 Res 8 cells), "
+            "while CASE_A_HOTSPOT_DETECTION remains blocked due to 0 geocoded accident records."
+            if case == "CASE_B_RELATIVE_ROAD_RISK"
+            else "CASE_C_INSUFFICIENT_DATA selected: insufficient road and accident records."
         ),
         "required_data_to_unlock": [
             "For CASE A (Historical Hotspots): Geocoded, timestamped crash records (or an explicitly labeled BENCHMARK_CITY such as NYC Motor Vehicle Collisions / UK STATS19).",

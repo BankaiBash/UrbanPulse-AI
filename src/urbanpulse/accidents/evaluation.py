@@ -148,11 +148,22 @@ def run_m6_evaluation(*, root: Path | None = None) -> dict[str, Any]:
     diag_svg = figs_dir / "kolkata_m6_5_evaluation_diagnostics.svg"
     _render_diagnostic_svg(coverage_pct, diag_svg)
 
+    modelling_case = str(wards_mod["modelling_case"].iloc[0]) if not wards_mod.empty else "UNKNOWN"
+    null_ok = (
+        bool(wards_mod["hotspot_z_score"].isna().all() and h3_mod["hotspot_z_score"].isna().all())
+        if modelling_case == "CASE_B_RELATIVE_ROAD_RISK"
+        else bool(
+            wards_mod["hotspot_z_score"].isna().all()
+            and wards_mod["relative_road_risk_index"].isna().all()
+            and h3_mod["hotspot_z_score"].isna().all()
+        )
+    )
+
     report = {
         "stage": "M6_5_Hotspot_Evaluation_and_Explainability",
         "city_id": "kolkata",
         "generated_at_utc": datetime.now(UTC).isoformat(),
-        "modelling_case": str(wards_mod["modelling_case"].iloc[0]) if not wards_mod.empty else "UNKNOWN",
+        "modelling_case": modelling_case,
         "independent_warehouse_checks": {
             "observation_rows": int(len(obs_df)),
             "ward_rows": int(len(wards_mod)),
@@ -160,11 +171,7 @@ def run_m6_evaluation(*, root: Path | None = None) -> dict[str, Any]:
             "ward_hotspot_z_null_count": int(wards_mod["hotspot_z_score"].isna().sum()),
             "ward_road_risk_null_count": int(wards_mod["relative_road_risk_index"].isna().sum()),
             "h3_hotspot_z_null_count": int(h3_mod["hotspot_z_score"].isna().sum()),
-            "null_semantics_verified": bool(
-                wards_mod["hotspot_z_score"].isna().all()
-                and wards_mod["relative_road_risk_index"].isna().all()
-                and h3_mod["hotspot_z_score"].isna().all()
-            ),
+            "null_semantics_verified": null_ok,
         },
         "historical_hotspot_evaluation": hotspot_eval,
         "relative_road_risk_evaluation": road_risk_eval,
