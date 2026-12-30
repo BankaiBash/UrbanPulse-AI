@@ -27,6 +27,7 @@ from app.api.flood import router as flood_router  # noqa: E402
 from app.api.geospatial import router as geospatial_router  # noqa: E402
 from app.api.ingestion import router as ingestion_router  # noqa: E402
 from app.api.pipeline import router as pipeline_router  # noqa: E402
+from app.api.scenarios import router as scenarios_router  # noqa: E402
 from app.api.traffic import router as traffic_router  # noqa: E402
 from app.api.transit import router as transit_router  # noqa: E402
 from app.api.warehouse import router as warehouse_router  # noqa: E402
@@ -127,6 +128,7 @@ def create_app() -> FastAPI:
     application.include_router(flood_router)
     application.include_router(accidents_router)
     application.include_router(transit_router)
+    application.include_router(scenarios_router)
     return application
 
 

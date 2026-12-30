@@ -8,9 +8,9 @@
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5%20Strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2563EB.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/Completed-Modules%201%E2%80%938-15803D)](docs/M8_6_FINAL_VERIFICATION.md)
+[![Status](https://img.shields.io/badge/Completed-Modules%201%E2%80%939-15803D)](docs/M9_FINAL_COMPLETION_REPORT.md)
 
-UrbanPulse AI is a modular, CPU-first urban data engineering, geospatial analytics, exploratory intelligence, traffic forecasting, Kolkata air-quality forecasting, flood susceptibility, road-exposure intelligence, transit demand forecasting, and explainable AI platform designed to operate as a reproducible analytical foundation for city-scale decision support. Built with **Kolkata, India** as its primary study city and architected for multi-city extensibility, the repository delivers **Module 1 (Urban Data Engineering)**, **Module 2 (Exploratory Data Intelligence)**, **Module 3 (Traffic Congestion Forecasting · `METR-LA` Benchmark)**, **Module 4 (Kolkata Air Quality Forecasting · M4.9 `COMPLETE` Multi-Station Ground-Truth Validation)**, **Module 5 (Kolkata Urban Flood Susceptibility Mapping · `RULE_BASED_INDEX`)**, **Module 6 (Kolkata Road Accident Intelligence · `CASE_B_RELATIVE_ROAD_RISK` road exposure via Geofabrik OSM; `CASE_A` hotspot detection `BLOCKED`)**, **Module 7 (Transit Demand Forecasting · NYC MTA `386`-station benchmark + separate Kolkata static GTFS infrastructure)**, and **Module 8 (Explainable AI · `FROZEN` Saabas tree-path attributions & validation permutation importance)** — backed by a DuckDB warehouse, an **88-route** FastAPI service, and a **12-page** interactive React + TypeScript + Leaflet + Recharts command centre.
+UrbanPulse AI is a modular, CPU-first urban data engineering, geospatial analytics, exploratory intelligence, traffic forecasting, Kolkata air-quality forecasting, flood susceptibility, road-exposure intelligence, transit demand forecasting, explainable AI, and what-if scenario analysis platform designed to operate as a reproducible analytical foundation for city-scale decision support. Built with **Kolkata, India** as its primary study city and architected for multi-city extensibility, the repository delivers **Module 1 (Urban Data Engineering)**, **Module 2 (Exploratory Data Intelligence)**, **Module 3 (Traffic Congestion Forecasting · `METR-LA` Benchmark)**, **Module 4 (Kolkata Air Quality Forecasting · M4.9 `COMPLETE` Multi-Station Ground-Truth Validation)**, **Module 5 (Kolkata Urban Flood Susceptibility Mapping · `RULE_BASED_INDEX`)**, **Module 6 (Kolkata Road Accident Intelligence · `CASE_B_RELATIVE_ROAD_RISK` road exposure via Geofabrik OSM; `CASE_A` hotspot detection `BLOCKED`)**, **Module 7 (Transit Demand Forecasting · NYC MTA `386`-station benchmark + separate Kolkata static GTFS infrastructure)**, **Module 8 (Explainable AI · `FROZEN` Saabas tree-path attributions & validation permutation importance)**, and **Module 9 (Urban What-if Scenario Analysis · non-causal sensitivity engine, API & interactive dashboard)** — backed by a DuckDB warehouse, a **92-route** FastAPI service, and a **13-page** interactive React + TypeScript + Leaflet + Recharts command centre.
 
 **Repository**: [https://github.com/BankaiBash/UrbanPulse-AI](https://github.com/BankaiBash/UrbanPulse-AI)  
 **Target Environment**: Windows 11 · Python 3.12+ *(verified locally on Python `3.13.6`)* · Node.js 20+ *(verified on `v25.9.0`)* · CPU-first (no GPU required)
@@ -21,7 +21,7 @@ UrbanPulse AI is a modular, CPU-first urban data engineering, geospatial analyti
 
 - [Project Overview](#project-overview)
 - [System Architecture](#system-architecture)
-- [Completed Modules (Modules 1–8)](#completed-modules-modules-18)
+- [Completed Modules (Modules 1–9)](#completed-modules-modules-19)
 - [Datasets & Data Provenance](#datasets--data-provenance)
 - [Verified Analytical Findings](#verified-analytical-findings)
 - [Technology Stack](#technology-stack)
@@ -44,8 +44,8 @@ UrbanPulse AI addresses these problems through a disciplined, staged engineering
 1. **Primary Study City — Kolkata, West Bengal, India** (`configs/cities/kolkata.yaml`, `EPSG:4326` / `EPSG:32645`, `Asia/Kolkata`): Chosen for its high urban density, pronounced tropical monsoon seasonality, low-lying Hooghly levee and East Kolkata Wetlands topography, and severe winter boundary-layer pollution dynamics.
 2. **Multi-City Benchmark Architecture (Planned for Future ML Modules)**: Rather than inventing synthetic Kolkata feeds where credible public telemetry does not exist (such as continuous road-loop traffic speeds, geocoded street crash logs, or hourly transit ridership), the architecture uses declarative city registries so future Modules 3, 6, and 7 can incorporate verified public benchmark datasets (e.g., `METR-LA` / `PEMS-BAY`, `NYC Motor Vehicle Collisions` / `UK STATS19`, `NYC MTA`) with explicit city and provenance badges.
 3. **Staged Delivery & Epistemic Integrity**:
-   - **Implemented & Verified**: Module 1 (`M1.1–M1.7`), Module 2 (`M2.1–M2.9`), Module 3 (`M3.1–M3.10`), Module 4 (`M4.1–M4.9`, M4.9 `COMPLETE`), Module 5 (`M5.1–M5.8`, transparent `RULE_BASED_INDEX`), Module 6 (`M6.1–M6.8`, `CASE_B_RELATIVE_ROAD_RISK` via Geofabrik OSM; `CASE_A` hotspot detection `BLOCKED`), Module 7 (`M7.1–M7.6`, `NYC MTA` benchmark forecasting + separate `Kolkata GTFS` static infrastructure), and Module 8 (`M8.1–M8.6`, **`FROZEN`** Explainable AI engine, API, and dashboard integration).
-   - **Planned (Not Yet Implemented)**: Modules 9–11 (what-if scenario simulation, tool-grounded assistant, MLOps/deployment).
+   - **Implemented & Verified**: Module 1 (`M1.1–M1.7`), Module 2 (`M2.1–M2.9`), Module 3 (`M3.1–M3.10`), Module 4 (`M4.1–M4.9`, M4.9 `COMPLETE`), Module 5 (`M5.1–M5.8`, transparent `RULE_BASED_INDEX`), Module 6 (`M6.1–M6.8`, `CASE_B_RELATIVE_ROAD_RISK` via Geofabrik OSM; `CASE_A` hotspot detection `BLOCKED`), Module 7 (`M7.1–M7.6`, `NYC MTA` benchmark forecasting + separate `Kolkata GTFS` static infrastructure), Module 8 (`M8.1–M8.6`, **`FROZEN`** Explainable AI engine, API, and dashboard integration), and Module 9 (`M9.1–M9.5`, **`COMPLETE`** non-causal what-if scenario simulator, `/api/v1/scenarios/*`, and interactive dashboard).
+   - **Planned (Not Yet Implemented)**: Modules 10–11 (tool-grounded assistant, MLOps/deployment).
    - **Non-Negotiable Rules**: Zero fabricated metrics, explicit epistemic provenance (`REAL_OBSERVED`, `HISTORICAL`, `MODEL_PREDICTED`, `SIMULATED`, `BENCHMARK_CITY`), strict `NULL` preservation for unavailable datasets, and non-destructive anomaly flagging (`"Statistical Anomaly (Inspect)"`).
 
 ---
@@ -54,7 +54,7 @@ UrbanPulse AI addresses these problems through a disciplined, staged engineering
 
 ### 1. Implemented Platform Architecture
 
-The diagram below depicts the **currently implemented** Modules 1–8 stack. Planned modules (Modules 9–11) are isolated in a clearly separated dashed future block.
+The diagram below depicts the **currently implemented** Modules 1–9 stack. Planned modules (Modules 10–11) are isolated in a clearly separated dashed future block.
 
 ```mermaid
 flowchart TB
@@ -86,7 +86,7 @@ flowchart TB
     subgraph S4["D. Backend Services & REST API (FastAPI)"]
         BE_EDA["EDA & Forecasting Services<br/>M2 EDA · M3 Traffic · M4 AQ · M5 Flood<br/>M6 Accidents · M7 Transit · M8 XAI"]
         BE_SVC["Read-Only DuckDB & Verified Cache<br/>Parameterized SQL · SHA-256 Model Checks<br/>Bounded LRU & Explanation Caches"]
-        BE_API["FastAPI + Pydantic v2<br/>88 Route Decorators · X-Request-ID<br/>Strict Validation & Sanitized Errors"]
+        BE_API["FastAPI + Pydantic v2<br/>92 Route Decorators · X-Request-ID<br/>Strict Validation & Sanitized Errors"]
     end
 
     subgraph S5["E. Frontend Application (React + TypeScript)"]
@@ -94,13 +94,13 @@ flowchart TB
         FE_VIZ["Recharts (Forecasts, EDI & XAI Charts)<br/>Leaflet (Ward, H3 & Sensor Maps)"]
     end
 
-    subgraph S6["F. User-Facing Dashboard (12 Pages)"]
+    subgraph S6["F. User-Facing Dashboard (13 Pages)"]
         UI_CORE["Overview · Exploratory Intel (5 Tabs)<br/>Geospatial · Weather · Air Quality<br/>Data Explorer · Quality & Lineage"]
-        UI_ML["Traffic Intel · AQ Forecasting (+M4.9)<br/>Flood Susceptibility · Accident Intel (CASE_B)<br/>Transit Forecasting (+Kolkata GTFS & M8 XAI)"]
+        UI_ML["Traffic Intel · AQ Forecasting (+M4.9)<br/>Flood Susceptibility · Accident Intel (CASE_B)<br/>Transit Forecasting (+M8 XAI) · Scenario Simulator (M9)"]
     end
 
-    subgraph S7["FUTURE DEVELOPMENT — Planned Modules 9–11 (Not Yet Implemented)"]
-        FUT["What-If Simulator (M9)<br/>Tool-Grounded Assistant (M10)<br/>MLOps, Docker & CI/CD (M11)"]
+    subgraph S7["FUTURE DEVELOPMENT — Planned Modules 10–11 (Not Yet Implemented)"]
+        FUT["Tool-Grounded Assistant (M10)<br/>MLOps, Docker & CI/CD (M11)"]
     end
 
     DS_ERA5 --> DE_ING
@@ -188,7 +188,7 @@ UrbanPulse-AI/
 
 ---
 
-## Completed Modules (Modules 1–8)
+## Completed Modules (Modules 1–9)
 
 ### Module 1 — Urban Data Engineering (`M1.1–M1.7` · Complete & Verified)
 
@@ -265,6 +265,14 @@ Adds model-appropriate, CPU-fast, non-causal explainability strictly for the M7.
 - **Local Explanations (`src/urbanpulse/transit/explainability.py`)**: Pure-NumPy Saabas tree-path decomposition (zero new dependencies, `< 6 ms` CPU latency) for `HistGradientBoostingRegressor` (`1h–12h`, native `NaN` routing) and `SimpleImputer + RandomForestRegressor` (`24h`). Preserves unrounded `contribution` values in the API with M8.5 precision-aware display formatting (`±X.XX`, `±0.XXXX`, `~0.0000 (negligible)`, `0.00`), verified unrounded additive reconstruction diff `<= 2.501e-12`, and `0` direction mismatches.
 - **Global Importance**: Validation-split `sklearn.inspection.permutation_importance` (`n=5,000` rows × `3` repeats, `random_state=42`, `neg_root_mean_squared_error`) across all `5` horizons without touching the test split.
 - **API & Dashboard Integration**: `3` endpoints under `/api/v1/transit/*` (`POST /explain`, `GET /global-importance`, `GET /explain-metadata`) plus the synchronized Explainability panel in `TransitIntelligence.tsx` with explicit `Non-Causal Attribution Notice` and strict exclusion from the `Kolkata GTFS` tab.
+
+### Module 9 — Urban What-if Scenario Analysis (`M9.1–M9.5` · `COMPLETE`)
+
+Implements a read-only, non-causal model-based sensitivity engine reusing SHA-256-verified M7, M4, and M3 models without retraining ([M9.1 Feasibility](docs/M9_1_SCENARIO_FEASIBILITY_REPORT.md) · [M9.2 Engine](docs/M9_2_SCENARIO_ENGINE.md) · [M9.3 API](docs/M9_3_SCENARIO_API.md) · [M9.4 Dashboard](docs/M9_4_SCENARIO_DASHBOARD.md) · [M9.5 Audit](docs/M9_5_FINAL_INDEPENDENT_AUDIT.md) · [M9 Final Report](docs/M9_FINAL_COMPLETION_REPORT.md)):
+
+- **Core Engine (`src/urbanpulse/simulation/`)**: Declarative scenario catalog with train-only empirical quantiles (`artifacts/reports/simulation/empirical_bounds.json`), physical vs empirical OOD tiering, pure non-mutating coupled feature recomputations (`precipitation`/`rain` phase coupling, `wind_u`/`wind_v` rotation, traffic diffs/rolling/congestion flags, sustained demand/pollutant windows), safe near-zero percentage deltas, and optional M8 local tree-path attribution shift comparisons (`nyc_transit` only).
+- **Supported vs Blocked Scope**: `nyc_transit` (`PRIMARY`, `BENCHMARK_CITY`, `1–24h`), `kolkata_air_quality` (`LIMITED`, `MODEL_PREDICTED` CAMS `~45 km`, `1–12h`, weather-matched origins only, rainfall blocked), and `la_traffic` (`LIMITED`, `BENCHMARK_CITY` 2012 speed-only, `15–60m`, zero weather features). Explicitly blocks Kolkata transit demand, flood rainfall, accident hotspots, M4 rainfall/`24h`/`2025-01-31` NULL weather, M3 weather, static identity edits, and cross-domain cascades (`8` blocked catalog entries).
+- **API & Dashboard**: `4` endpoints under `/api/v1/scenarios/*` (`GET /catalog`, `POST /simulate`, `POST /compare`, `GET /limitations`) with sanitized structured error responses, paired with the lazy-loaded `Scenario Simulator` React page (`ScenarioSimulator.tsx`) verified across `1440×900`, `768×1024`, and `390×844`.
 
 ---
 
@@ -428,7 +436,7 @@ Because raw, processed, curated, and DuckDB warehouse files are gitignored, run 
 .\.venv\Scripts\python.exe scripts\run_m3_6_evaluate.py --dataset metr_la
 ```
 
-### 5b. Reproducing Modules 6–8 (Kolkata Roads, Transit Benchmark & XAI)
+### 5b. Reproducing Modules 6–9 (Kolkata Roads, Transit Benchmark, XAI & Empirical Bounds)
 
 ```powershell
 # M6 — Acquire & clip Geofabrik Eastern Zone OSM roads to 141 KMC wards (~237 MiB PBF, ODbL)
@@ -441,7 +449,12 @@ Because raw, processed, curated, and DuckDB warehouse files are gitignored, run 
 
 # M8.2 — Precompute validation-split global permutation importance across all 5 horizons
 .\.venv\Scripts\python.exe scripts\run_m8_2_transit_xai.py
+
+# M9.2 — Generate train-only empirical quantile bounds (gitignored; handles missing/partial data gracefully)
+.\.venv\Scripts\python.exe scripts\build_m9_empirical_bounds.py
 ```
+
+*Note: `artifacts/reports/simulation/empirical_bounds.json` is intentionally gitignored. On a fresh clone before curated training Parquets are generated, `GET /api/v1/scenarios/catalog` still responds gracefully with `empirical_bounds_available: false` and enforces hard physical constraints while displaying regeneration instructions.*
 
 ### 6. Launching Backend & Frontend Locally
 
@@ -463,7 +476,7 @@ npm run dev
 
 ## API Reference
 
-The FastAPI backend exposes **88 route decorators** across 11 routers (zero duplicates), all emitting `X-Request-ID` headers and operating strictly read-only against `data/warehouses/urbanpulse.duckdb` for analytical queries. See [docs/API_REFERENCE.md](docs/API_REFERENCE.md) for the complete specification.
+The FastAPI backend exposes **92 route decorators** across 12 routers (zero duplicates), all emitting `X-Request-ID` headers and operating strictly read-only against `data/warehouses/urbanpulse.duckdb` for analytical queries. See [docs/API_REFERENCE.md](docs/API_REFERENCE.md) for the complete specification.
 
 ### Route Groups Overview
 
@@ -480,6 +493,7 @@ The FastAPI backend exposes **88 route decorators** across 11 routers (zero dupl
 | **Flood Susceptibility (M5)** | `/api/v1/flood/*` (7 endpoints) | `overview`, `wards`, `h3`, `features`, `distribution`, `contributions`, `methodology` (`RULE_BASED_INDEX`, `is_flood_probability=false`). |
 | **Accident Intelligence (M6)** | `/api/v1/accidents/*` (10 endpoints) | `overview`, `coverage`, `records`, `wards`, `h3`, `hotspots`, `road-network`, `temporal`, `relationships`, `methodology` (`CASE_B_RELATIVE_ROAD_RISK`; `0` accident rows). |
 | **Transit Forecasting & XAI (M7–M8)** | `/api/v1/transit/*` (10 endpoints) | `cities`, `stations`, `observations`, `forecast` (`POST`), `models`, `kolkata-infrastructure`, `limitations`, `explain` (`POST`), `global-importance`, `explain-metadata`. |
+| **What-if Scenario Analysis (M9)** | `/api/v1/scenarios/*` (4 endpoints) | `catalog`, `simulate` (`POST`), `compare` (`POST`, 1–4 variants vs shared baseline), `limitations`. Non-causal model sensitivity estimates only. |
 
 ### Module 2 Exploratory Data Intelligence Endpoints (`/api/v1/eda/*`)
 
@@ -514,21 +528,21 @@ npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
-### Results from the Latest Completed Verification Run (M8.6 Freeze)
+### Results from the Latest Completed Verification Run (M9.5 Final Audit)
 
-*(Recorded from the verified M8.6 validation snapshot; represents actual observed results on the validated environment rather than a guarantee for modified environments.)*
+*(Recorded from the verified M9.5 validation snapshot; represents actual observed results on the validated environment rather than a guarantee for modified environments.)*
 
 | Layer | Check | Observed Result |
 | --- | --- | --- |
-| **Backend** | `pytest -q` (unit + real-warehouse integration) | **`214 passed`**, `11 warnings` (exit `0`, `105.66s`) |
+| **Backend** | `pytest -q` (unit + real-warehouse integration) | **`247 passed`**, `15 warnings` (exit `0`, `169.62s`) |
 | **Backend** | `ruff check src backend tests` | **`All checks passed!`** (exit `0`) |
-| **Backend** | `mypy src backend` | **`0` issues across `121` source files** (exit `0`) |
+| **Backend** | `mypy src backend` | **`0` issues across `131` source files** (exit `0`) |
 | **Backend** | `pip check` | **`No broken requirements found.`** (exit `0`) |
-| **Frontend** | `vitest run` (`7` test files incl. `transit.test.tsx`) | **`24 passed (24)`** across `7` test files (exit `0`, `4.91s`) |
+| **Frontend** | `vitest run` (`8` test files incl. `scenarios.test.tsx`) | **`27 passed (27)`** across `8` test files (exit `0`, `9.51s`) |
 | **Frontend** | `tsc --noEmit` | **`0` TypeScript errors** (exit `0`) |
-| **Frontend** | `vite build` | **Production build succeeded** (`TransitIntelligence` lazy chunk `19.55 kB` / `4.89 kB` gzipped) |
-| **Integration** | OpenAPI routes & M8.6 integrity audit | **`88` FastAPI route decorators**; `15/15` transit `.joblib` SHA-256 verified; unrounded XAI recon diff `<= 2.501e-12` |
-| **Live Browser QA** | M7.6 & M8.4 live QA (`1440×900`, `768×1024`, `390×844`) | `Transit Forecasting` + Explainability + `Kolkata GTFS` verified (`0` console errors, `0` page horizontal overflow) |
+| **Frontend** | `vite build` | **Production build succeeded** (`ScenarioSimulator` lazy chunk `30.78 kB` / `7.70 kB` gzipped) |
+| **Integration** | OpenAPI routes & M9.5 integrity audit | **`92` FastAPI route decorators** (`12` routers); `93/93` M7/M4/M3 model SHA-256 digests verified; API-vs-engine diff `0.000000` |
+| **Live Browser QA** | M9.4 live QA (`1440×900`, `768×1024`, `390×844`) | `Scenario Simulator` (all `3` domains, XAI shifts, compare, reset, blocked panel) verified (`0` console errors, `0` HTTP 4xx/5xx, `0 px` overflow) |
 
 **Known Technical Considerations**:
 - `pytest` logs `1` upstream `StarletteDeprecationWarning`, `5` scikit-learn `UserWarning` (feature-name warning on `HistGradientBoostingRegressor`), and `5` `Pandas4Warning` (`Series.dt.dayofweek` deprecation in `src/urbanpulse/transit/features.py:95`).
@@ -552,7 +566,9 @@ npm --prefix frontend run build
 
 ## Current Limitations & Future Roadmap
 
-### Current Limitations (Modules 1–8)
+### Current Limitations (Modules 1–9)
+
+- **Scenario Sensitivity Is Non-Causal (`M9`)**: What-if outputs are `MODEL_BASED_SENSITIVITY_ESTIMATE` runs on historical models (NYC MTA, Kolkata CAMS Jan 2025, LA METR-LA 2012), never proven causal impacts; Kolkata transit demand, flood rainfall, accident hotspots, M4 rainfall/`24h`/`2025-01-31` NULL weather, M3 weather, and cross-domain cascades remain explicitly blocked. Empirical OOD bounds (`artifacts/reports/simulation/empirical_bounds.json`) are gitignored and regenerated via `scripts/build_m9_empirical_bounds.py`.
 
 - **Kolkata Accident Labels Unavailable (`M6 CASE_A BLOCKED`)**: Real Geofabrik OSM roads are integrated (`33,881` segments / `4,125.424 km`) for `CASE_B_RELATIVE_ROAD_RISK` exposure, but `kolkata_accident_observations` remains `0` rows (`hotspot_z_score = 100% NULL`).
 - **OSM Waterways & Flood Labels Unavailable (`M5`)**: `kolkata_waterways`, land-cover/imperviousness, and observed flood labels remain `NULL`; M5 is a rule-based terrain index (`RULE_BASED_INDEX`), not a flood probability model.
@@ -566,7 +582,7 @@ npm --prefix frontend run build
 
 | Module | Domain | Target Geographic Scope | Status |
 | --- | --- | --- | --- |
-| **Module 9** | What-If Scenario Simulation | Multi-City (explicitly tagged `SIMULATED` with OOD bounds) | `Planned` |
+| **Module 9** | What-If Scenario Simulation | Multi-City (non-causal sensitivity estimates with OOD bounds) | `Complete` |
 | **Module 10** | Tool-Grounded AI Urban Intelligence Assistant | Multi-City (grounded strictly in real warehouse & model outputs) | `Planned` |
 | **Module 11** | MLOps, CI/CD, Testing & Deployment | Platform-Wide (MLflow, Docker, GitHub Actions CI) | `Planned` |
 
@@ -584,6 +600,7 @@ npm --prefix frontend run build
 - **Module 6 Road Accident Intelligence**: [M6 Data Audit](docs/MODULE_6_DATA_AUDIT.md) · [M6 Data Engineering](docs/MODULE_6_DATA_ENGINEERING.md) · [M6 EDA](docs/MODULE_6_EDA.md) · [M6 Modelling](docs/MODULE_6_MODELLING.md) · [M6 Evaluation](docs/MODULE_6_EVALUATION.md) · [M6 Final Report](docs/MODULE_6_FINAL_REPORT.md) · [M6 Recovery Plan](docs/M6_COMPLETION_DATA_RECOVERY_PLAN.md) · [M6 Road Network Completion](docs/M6_ROAD_NETWORK_COMPLETION_REPORT.md) · [Final M1–M6 Audit](docs/FINAL_M1_M6_AUDIT.md)
 - **Module 7 Transit Demand Forecasting**: [M7 Feasibility](docs/M7_DATA_FEASIBILITY_REPORT.md) · [M7.2 Engineering](docs/M7_2_TRANSIT_DATA_ENGINEERING.md) · [M7.2 Audit](docs/M7_2_INDEPENDENT_DATA_AUDIT.md) · [M7.2 DST Resolution](docs/M7_2_DST_RESOLUTION.md) · [M7.3 EDA & Features](docs/M7_3_TRANSIT_EDA_FEATURE_ENGINEERING.md) · [M7.3 Audit](docs/M7_3_INDEPENDENT_AUDIT.md) · [M7.4 Forecasting](docs/M7_4_TRANSIT_DEMAND_FORECASTING.md) · [M7.4 Audit](docs/M7_4_INDEPENDENT_AUDIT.md) · [M7.5 API & Dashboard](docs/M7_5_TRANSIT_API_DASHBOARD.md) · [M7.5 Audit](docs/M7_5_INDEPENDENT_AUDIT.md) · [M7.6 Live QA](docs/M7_6_TRANSIT_LIVE_QA.md) · [M7.6 Audit](docs/M7_6_INDEPENDENT_AUDIT.md)
 - **Module 8 Explainable AI**: [M8.1 Feasibility](docs/M8_1_XAI_FEASIBILITY_REPORT.md) · [M8.2 Engine](docs/M8_2_XAI_ENGINE.md) · [M8.3 API & Dashboard](docs/M8_3_XAI_API_DASHBOARD.md) · [M8.4 Audit](docs/M8_4_INDEPENDENT_AUDIT.md) · [M8.5 Display Precision](docs/M8_5_XAI_DISPLAY_PRECISION.md) · [M8.6 Final Verification](docs/M8_6_FINAL_VERIFICATION.md)
+- **Module 9 What-if Scenario Analysis**: [M9.1 Feasibility](docs/M9_1_SCENARIO_FEASIBILITY_REPORT.md) · [M9.2 Engine](docs/M9_2_SCENARIO_ENGINE.md) · [M9.3 API](docs/M9_3_SCENARIO_API.md) · [M9.4 Dashboard](docs/M9_4_SCENARIO_DASHBOARD.md) · [M9.5 Audit](docs/M9_5_FINAL_INDEPENDENT_AUDIT.md) · [M9 Final Completion Report](docs/M9_FINAL_COMPLETION_REPORT.md)
 - **Release Preparation**: [GitHub Upload Audit (M1–M8)](docs/GITHUB_UPLOAD_AUDIT_M1_M8.md)
 
 ---

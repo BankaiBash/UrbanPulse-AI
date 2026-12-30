@@ -2,7 +2,7 @@
 
 Interactive OpenAPI documentation: `http://127.0.0.1:8000/docs`
 
-Total registered route decorators: **88** across 11 routers (no duplicates).
+Total registered route decorators: **92** across 12 routers (no duplicates).
 
 ## System & Configuration
 - `GET /api/v1/health` — Returns service name, version, environment, default city, `duckdb_ok`.
@@ -113,3 +113,9 @@ Total registered route decorators: **88** across 11 routers (no duplicates).
 - `POST /api/v1/transit/explain` — Local Saabas tree-path feature attributions for a station forecast (`38` features, unrounded `contribution` values, precision-aware formatting, non-causal).
 - `GET /api/v1/transit/global-importance` — Cached validation-split permutation importance across all `5` horizons (`n = 5,000`, `3` repeats).
 - `GET /api/v1/transit/explain-metadata` — Supported XAI horizons, model-specific methods, `kolkata_explanations_supported = false`, and non-causal disclaimer.
+
+## Module 9 Urban What-if Scenario Analysis (`/api/v1/scenarios`, 4 endpoints)
+- `GET /api/v1/scenarios/catalog?pollutant=pm25` — Supported domains (`nyc_transit`, `kolkata_air_quality`, `la_traffic`), editable variables, physical & train-only empirical ranges, and `8` explicitly blocked scenarios.
+- `POST /api/v1/scenarios/simulate` — Read-only baseline-vs-scenario model sensitivity estimate (`MODEL_BASED_SENSITIVITY_ESTIMATE`), returning changed features (`user_perturbed` vs `derived_recomputed`), plausibility/OOD warnings, provenance, baseline conditions, and optional M8 XAI attribution shifts (`nyc_transit` only).
+- `POST /api/v1/scenarios/compare` — Compares `1–4` named scenario variants against one shared baseline, origin timestamp, and verified model artifact.
+- `GET /api/v1/scenarios/limitations` — Non-causality disclaimer, domain-level caveats, and blocked-scenario justifications.

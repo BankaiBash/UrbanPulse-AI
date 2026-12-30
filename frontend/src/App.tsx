@@ -9,6 +9,7 @@ import {
   Map,
   Menu,
   ShieldCheck,
+  SlidersHorizontal,
   ThermometerSun,
   TrainFront,
   Wind,
@@ -52,12 +53,16 @@ const TrafficIntelligence = lazy(() =>
 const TransitIntelligence = lazy(() =>
   import('./pages/TransitIntelligence').then((m) => ({ default: m.TransitIntelligence })),
 );
+const ScenarioSimulator = lazy(() =>
+  import('./pages/ScenarioSimulator').then((m) => ({ default: m.ScenarioSimulator })),
+);
 
 export type PageId =
   | 'overview'
   | 'eda'
   | 'traffic'
   | 'transit'
+  | 'scenarios'
   | 'geospatial'
   | 'weather'
   | 'air-quality'
@@ -72,6 +77,7 @@ const NAV_ITEMS: Array<{ id: PageId; label: string; icon: typeof LayoutDashboard
   { id: 'eda', label: 'Exploratory Intelligence', icon: BarChart3 },
   { id: 'traffic', label: 'Traffic Intelligence', icon: Car },
   { id: 'transit', label: 'Transit Forecasting', icon: TrainFront },
+  { id: 'scenarios', label: 'Scenario Simulator', icon: SlidersHorizontal },
   { id: 'geospatial', label: 'Geospatial Intelligence', icon: Map },
   { id: 'weather', label: 'Weather Intelligence', icon: ThermometerSun },
   { id: 'air-quality', label: 'Air Quality', icon: Wind },
@@ -215,6 +221,7 @@ export default function App() {
             {page === 'eda' && <ExploratoryIntelligence />}
             {page === 'traffic' && <TrafficIntelligence />}
             {page === 'transit' && <TransitIntelligence />}
+            {page === 'scenarios' && <ScenarioSimulator />}
             {page === 'geospatial' && <GeospatialIntelligence />}
             {page === 'weather' && <WeatherIntelligence />}
             {page === 'air-quality' && <AirQualityIntelligence />}

@@ -82,6 +82,14 @@ import type {
   TransitModelsResponse,
   TransitStationsResponse,
 } from '../types/transit';
+import type {
+  ScenarioCatalog,
+  ScenarioCompareRequest,
+  ScenarioCompareResult,
+  ScenarioLimitationsResponse,
+  ScenarioRequest,
+  ScenarioResult,
+} from '../types/scenarios';
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) || '/api/v1';
 
@@ -643,4 +651,20 @@ export const urbanPulseApi = {
 
   getTransitExplainMetadata: (signal?: AbortSignal) =>
     getJson<TransitExplainMetadataResponse>('/transit/explain-metadata', signal),
+
+  // Module 9.3 — Urban What-if Scenario Analysis
+  getScenarioCatalog: (pollutant = 'pm25', signal?: AbortSignal) =>
+    getJson<ScenarioCatalog>(
+      `/scenarios/catalog?pollutant=${encodeURIComponent(pollutant)}`,
+      signal,
+    ),
+
+  postScenarioSimulate: (body: ScenarioRequest, signal?: AbortSignal) =>
+    postJson<ScenarioResult>('/scenarios/simulate', body, signal),
+
+  postScenarioCompare: (body: ScenarioCompareRequest, signal?: AbortSignal) =>
+    postJson<ScenarioCompareResult>('/scenarios/compare', body, signal),
+
+  getScenarioLimitations: (signal?: AbortSignal) =>
+    getJson<ScenarioLimitationsResponse>('/scenarios/limitations', signal),
 };
