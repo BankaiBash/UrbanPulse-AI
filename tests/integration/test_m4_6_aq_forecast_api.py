@@ -126,3 +126,15 @@ def test_aq_forecast_evaluation_avp_and_explainability(client: TestClient) -> No
     )
     assert exp.status_code == 200
     assert len(exp.json()["top_features"]) == 10
+
+
+def test_aq_ground_truth_validation_endpoint(client: TestClient) -> None:
+    res = client.get("/api/v1/aq-forecast/ground-truth", params={"station_id": "10633", "pollutant": "pm25", "limit": 48})
+    assert res.status_code == 200
+    data = res.json()
+    assert data["classification"] == "COMPLETE"
+    assert data["station_count"] == 13
+    assert data["evaluated_pairs"] == 73
+    assert data["selected_station_id"] == "10633"
+    assert len(data["timeseries"]) == 48
+    assert client.get("/api/v1/aq-forecast/ground-truth", params={"station_id": "nonexistent"}).status_code == 404

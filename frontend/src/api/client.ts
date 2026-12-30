@@ -42,6 +42,7 @@ import type {
   AQEvaluationResponse,
   AQExplainabilityResponse,
   AQForecastResponse,
+  AQGroundTruthValidationResponse,
   AQHorizonHours,
   AQMetadataResponse,
   AQModelName,
@@ -69,11 +70,44 @@ import type {
   AccidentRoadNetworkResponse,
   AccidentTemporalResponse,
 } from '../types/accidents';
+import type {
+  TransitCitiesResponse,
+  TransitExplainMetadataResponse,
+  TransitExplainResponse,
+  TransitForecastResponse,
+  TransitGlobalImportanceResponse,
+  TransitHorizon,
+  TransitKolkataInfrastructureResponse,
+  TransitLimitationsResponse,
+  TransitModelsResponse,
+  TransitStationsResponse,
+} from '../types/transit';
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) || '/api/v1';
 
 async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   const resp = await fetch(`${BASE_URL}${path}`, { signal });
+  if (!resp.ok) {
+    let detail = `HTTP ${resp.status} ${resp.statusText}`;
+    try {
+      const body = await resp.json();
+      if (body?.detail) detail = String(body.detail);
+      else if (body?.message) detail = String(body.message);
+    } catch {
+      // ignore non-JSON body
+    }
+    throw new Error(detail);
+  }
+  return resp.json() as Promise<T>;
+}
+
+async function postJson<T>(path: string, payload: unknown, signal?: AbortSignal): Promise<T> {
+  const resp = await fetch(`${BASE_URL}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    signal,
+  });
   if (!resp.ok) {
     let detail = `HTTP ${resp.status} ${resp.statusText}`;
     try {
@@ -492,6 +526,17 @@ export const urbanPulseApi = {
   getAqForecastMetadata: (signal?: AbortSignal) =>
     getJson<AQMetadataResponse>('/aq-forecast/metadata', signal),
 
+  getAqGroundTruth: (
+    options?: { stationId?: string; pollutant?: AQPollutantId; limit?: number; signal?: AbortSignal },
+  ) => {
+    const qs = new URLSearchParams({
+      pollutant: options?.pollutant ?? 'pm25',
+      limit: String(options?.limit ?? 168),
+    });
+    if (options?.stationId) qs.set('station_id', options.stationId);
+    return getJson<AQGroundTruthValidationResponse>(`/aq-forecast/ground-truth?${qs.toString()}`, options?.signal);
+  },
+
   // Module 5 — Kolkata Flood Susceptibility
   getFloodOverview: (signal?: AbortSignal) =>
     getJson<FloodOverviewResponse>('/flood/overview', signal),
@@ -560,4 +605,42 @@ export const urbanPulseApi = {
 
   getAccidentsMethodology: (signal?: AbortSignal) =>
     getJson<AccidentMethodologyResponse>('/accidents/methodology', signal),
+
+  // Module 7.5 — Transit Demand Forecasting (NYC Benchmark) & Kolkata Static Infrastructure
+  getTransitCities: (signal?: AbortSignal) =>
+    getJson<TransitCitiesResponse>('/transit/cities', signal),
+
+  getTransitStations: (options?: { borough?: string; search?: string; limit?: number; signal?: AbortSignal }) => {
+    const qs = new URLSearchParams({ limit: String(options?.limit ?? 500) });
+    if (options?.borough) qs.set('borough', options.borough);
+    if (options?.search) qs.set('search', options.search);
+    return getJson<TransitStationsResponse>(`/transit/stations?${qs.toString()}`, options?.signal);
+  },
+
+  postTransitForecast: (
+    body: { station_complex_id: string; horizon_hours: TransitHorizon; origin_timestamp_utc?: string },
+    signal?: AbortSignal,
+  ) =>
+    postJson<TransitForecastResponse>('/transit/forecast', body, signal),
+
+  getTransitModels: (signal?: AbortSignal) =>
+    getJson<TransitModelsResponse>('/transit/models', signal),
+
+  getTransitKolkataInfrastructure: (signal?: AbortSignal) =>
+    getJson<TransitKolkataInfrastructureResponse>('/transit/kolkata-infrastructure', signal),
+
+  getTransitLimitations: (signal?: AbortSignal) =>
+    getJson<TransitLimitationsResponse>('/transit/limitations', signal),
+
+  postTransitExplain: (
+    body: { station_complex_id: string; horizon_hours: TransitHorizon; origin_timestamp_utc?: string },
+    signal?: AbortSignal,
+  ) =>
+    postJson<TransitExplainResponse>('/transit/explain', body, signal),
+
+  getTransitGlobalImportance: (signal?: AbortSignal) =>
+    getJson<TransitGlobalImportanceResponse>('/transit/global-importance', signal),
+
+  getTransitExplainMetadata: (signal?: AbortSignal) =>
+    getJson<TransitExplainMetadataResponse>('/transit/explain-metadata', signal),
 };

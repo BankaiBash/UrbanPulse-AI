@@ -215,3 +215,48 @@ export interface AQMetadataResponse {
   manifest: Record<string, unknown>;
   model_registry: Record<string, unknown>;
 }
+
+export interface AQGroundTruthComparisonRow {
+  station_id: string;
+  station_name: string;
+  station_latitude?: number | null;
+  station_longitude?: number | null;
+  parameter: string;
+  unit: string;
+  distance_to_cams_km: number;
+  status: string;
+  n_matched_hours: number;
+  expected_window_hours?: number | null;
+  temporal_coverage_pct?: number | null;
+  missingness_pct?: number | null;
+  mae?: number | null;
+  rmse?: number | null;
+  bias_cams_minus_station?: number | null;
+  pearson_r?: number | null;
+  spearman_rho?: number | null;
+}
+
+export interface AQGroundTruthTimeseriesPoint {
+  timestamp_local: string;
+  openaq_value: number;
+  cams_value: number;
+}
+
+export interface AQGroundTruthValidationResponse {
+  classification: string;
+  openaq_rows_found: number;
+  matched_timeseries_rows: number;
+  station_count: number;
+  stations_discovered_count: number;
+  evaluated_pairs: number;
+  evaluated_pollutants: string[];
+  unobserved_pollutants: string[];
+  cams_grid_coordinate: Record<string, unknown>;
+  selected_station_id: string;
+  selected_pollutant: string;
+  comparisons: AQGroundTruthComparisonRow[];
+  retired_stations_without_2025_data: Array<Record<string, unknown>>;
+  timeseries: AQGroundTruthTimeseriesPoint[];
+  jan_2025_baseline: Record<string, unknown>;
+  provenance_note: string;
+}

@@ -12,6 +12,7 @@ from app.schemas.aq_forecast import (
     AQExplainabilityResponse,
     AQForecastRequest,
     AQForecastResponse,
+    AQGroundTruthValidationResponse,
     AQMetadataResponse,
     AQObservationsResponse,
     AQOverviewResponse,
@@ -118,3 +119,22 @@ def aq_explainability(
 @router.get("/metadata", response_model=AQMetadataResponse, summary="Data Provenance & Model Registry Metadata")
 def aq_metadata() -> AQMetadataResponse:
     return _execute_aq(aq_forecast_service.get_metadata)
+
+
+@router.get(
+    "/ground-truth",
+    response_model=AQGroundTruthValidationResponse,
+    summary="M4.9 Multi-Station OpenAQ vs. CAMS Ground-Truth Validation",
+)
+def aq_ground_truth(
+    station_id: str | None = Query(default=None, description="Optional evaluated OpenAQ station ID."),
+    pollutant: str = Query(default="pm25", min_length=1, max_length=16),
+    limit: int = Query(default=168, ge=24, le=500),
+) -> AQGroundTruthValidationResponse:
+    return _execute_aq(
+        lambda: aq_forecast_service.get_ground_truth_validation(
+            station_id=station_id,
+            pollutant=pollutant,
+            limit=limit,
+        )
+    )

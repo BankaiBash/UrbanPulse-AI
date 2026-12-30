@@ -23,6 +23,7 @@ import type {
   AQEvaluationResponse,
   AQExplainabilityResponse,
   AQForecastResponse,
+  AQGroundTruthValidationResponse,
   AQHorizonHours,
   AQMetadataResponse,
   AQModelName,
@@ -67,6 +68,8 @@ export function AirQualityForecasting() {
   const [avpResp, setAvpResp] = useState<AQActualVsPredictedResponse | null>(null);
   const [explainability, setExplainability] = useState<AQExplainabilityResponse | null>(null);
   const [forecast, setForecast] = useState<AQForecastResponse | null>(null);
+  const [gtStationId, setGtStationId] = useState<string>('10633');
+  const [groundTruth, setGroundTruth] = useState<AQGroundTruthValidationResponse | null>(null);
 
   const [loadingMain, setLoadingMain] = useState(true);
   const [loadingForecast, setLoadingForecast] = useState(false);
@@ -133,6 +136,17 @@ export function AirQualityForecasting() {
 
     return () => controller.abort();
   }, [overview, pollutant, horizon, stationId]);
+
+  // Load M4.9 multi-station ground-truth validation (OpenAQ vs. CAMS)
+  useEffect(() => {
+    if (!overview || overview.availability_status !== 'AVAILABLE') return;
+    const controller = new AbortController();
+    urbanPulseApi
+      .getAqGroundTruth({ stationId: gtStationId, pollutant, limit: 168, signal: controller.signal })
+      .then(setGroundTruth)
+      .catch(() => setGroundTruth(null));
+    return () => controller.abort();
+  }, [overview, gtStationId, pollutant]);
 
   // Run persisted-model backtest forecast
   useEffect(() => {
@@ -729,6 +743,109 @@ export function AirQualityForecasting() {
               </table>
             </div>
           </section>
+
+          {/* M4.9 Multi-Station Ground-Truth Validation (OpenAQ v3 vs. CAMS) */}
+          {groundTruth && (
+            <section className="bg-white border border-slate-200 rounded-lg p-4 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-sm font-semibold text-slate-900">
+                      M4.9 Ground-Truth Validation: OpenAQ Stations vs. CAMS Grid
+                    </h3>
+                    <StatusBadge status={groundTruth.classification} />
+                  </div>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {groundTruth.station_count} stations · {groundTruth.evaluated_pairs} evaluated pairs ·{' '}
+                    {groundTruth.matched_timeseries_rows.toLocaleString()} matched hours · Pollutants:{' '}
+                    {groundTruth.evaluated_pollutants.join(', ').toUpperCase()}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label htmlFor="gt-station-select" className="text-[11px] font-medium text-slate-600">
+                    Validation Station
+                  </label>
+                  <select
+                    id="gt-station-select"
+                    value={gtStationId}
+                    onChange={(e) => setGtStationId(e.target.value)}
+                    className="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded font-mono"
+                  >
+                    {Array.from(
+                      new Map(
+                        groundTruth.comparisons
+                          .filter((c) => c.status === 'EVALUATED')
+                          .map((c) => [c.station_id, c.station_name]),
+                      ).entries(),
+                    ).map(([sid, sname]) => (
+                      <option key={sid} value={sid}>
+                        {sid} — {sname}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Matched OpenAQ vs CAMS Hourly Series */}
+              {groundTruth.timeseries.length > 0 && (
+                <div className="h-56 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={groundTruth.timeseries}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                      <XAxis dataKey="timestamp_local" tick={{ fontSize: 10 }} tickFormatter={(v: string) => v.slice(5, 13)} />
+                      <YAxis tick={{ fontSize: 10 }} />
+                      <Tooltip />
+                      <Legend wrapperStyle={{ fontSize: 11 }} />
+                      <Line type="monotone" dataKey="openaq_value" name="OpenAQ Station (REAL_OBSERVED)" stroke="#0F766E" dot={false} strokeWidth={1.8} />
+                      <Line type="monotone" dataKey="cams_value" name="CAMS ~45km Grid (MODEL_PREDICTED)" stroke="#2563EB" dot={false} strokeWidth={1.5} strokeDasharray="4 2" />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+
+              {/* Station-Pollutant Comparison Table for Selected Pollutant */}
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-slate-500">
+                      <th className="py-1.5 pr-3 font-medium">Station</th>
+                      <th className="py-1.5 px-2 font-medium">Dist (km)</th>
+                      <th className="py-1.5 px-2 font-medium">Matched h</th>
+                      <th className="py-1.5 px-2 font-medium">Cov %</th>
+                      <th className="py-1.5 px-2 font-medium">MAE</th>
+                      <th className="py-1.5 px-2 font-medium">RMSE</th>
+                      <th className="py-1.5 px-2 font-medium">Bias</th>
+                      <th className="py-1.5 px-2 font-medium">Pearson r</th>
+                      <th className="py-1.5 pl-2 font-medium">Spearman ρ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {groundTruth.comparisons
+                      .filter((c) => c.parameter === pollutant)
+                      .map((c) => (
+                        <tr key={`${c.station_id}-${c.parameter}`} className="border-b border-slate-100">
+                          <td className="py-1.5 pr-3 font-mono text-slate-900">
+                            {c.station_id} · {c.station_name}
+                          </td>
+                          <td className="py-1.5 px-2 font-mono">{c.distance_to_cams_km.toFixed(2)}</td>
+                          <td className="py-1.5 px-2 font-mono">{c.n_matched_hours}</td>
+                          <td className="py-1.5 px-2 font-mono">{c.temporal_coverage_pct?.toFixed(1) ?? '—'}%</td>
+                          <td className="py-1.5 px-2 font-mono">{c.mae?.toFixed(2) ?? '—'}</td>
+                          <td className="py-1.5 px-2 font-mono">{c.rmse?.toFixed(2) ?? '—'}</td>
+                          <td className="py-1.5 px-2 font-mono">{c.bias_cams_minus_station?.toFixed(2) ?? '—'}</td>
+                          <td className="py-1.5 px-2 font-mono">{c.pearson_r?.toFixed(3) ?? '—'}</td>
+                          <td className="py-1.5 pl-2 font-mono">{c.spearman_rho?.toFixed(3) ?? '—'}</td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-[11px] text-slate-500">
+                {groundTruth.provenance_note} Retired 2016–2022 stations without 2025 records:{' '}
+                {groundTruth.retired_stations_without_2025_data.length}.
+              </p>
+            </section>
+          )}
 
           {/* Provenance & Reproducibility Footer */}
           <section className="bg-slate-50 border border-slate-200 rounded-lg p-4 text-[11px] text-slate-600 flex items-start gap-2.5">

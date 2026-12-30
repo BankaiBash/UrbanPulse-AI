@@ -25,6 +25,9 @@ from app.schemas.aq_forecast import (
     AQFeatureImportanceItem,
     AQForecastRequest,
     AQForecastResponse,
+    AQGroundTruthComparisonRow,
+    AQGroundTruthTimeseriesPoint,
+    AQGroundTruthValidationResponse,
     AQMetadataResponse,
     AQModelMetricRow,
     AQObservationRecord,
@@ -522,4 +525,62 @@ def get_metadata() -> AQMetadataResponse:
         openaq_status=manifest["openaq_status"],
         manifest=manifest,
         model_registry=registry,
+    )
+
+
+def get_ground_truth_validation(
+    *,
+    station_id: str | None = None,
+    pollutant: str = "pm25",
+    limit: int = 168,
+) -> AQGroundTruthValidationResponse:
+    p = _validate_pollutant(pollutant)
+    report_path = get_paths().root / "artifacts" / "reports" / "air_quality" / "m4_9_ground_truth_validation.json"
+    if not report_path.exists():
+        raise FileNotFoundError("M4.9 ground-truth validation report is not available.")
+    rep = _read_json(report_path)
+
+    comparisons = [AQGroundTruthComparisonRow(**c) for c in rep.get("comparisons", [])]
+    eval_stations = sorted({c.station_id for c in comparisons if c.status == "EVALUATED"})
+    sel_station = station_id.strip() if station_id else (eval_stations[0] if eval_stations else "8172")
+    if eval_stations and sel_station not in eval_stations:
+        raise KeyError(f"Station '{sel_station}' has no evaluated ground-truth records.")
+
+    ts_points: list[AQGroundTruthTimeseriesPoint] = []
+    ts_pq = _curated_dir() / "kolkata_m4_9_matched_timeseries.parquet"
+    if ts_pq.exists():
+        ts_df = pd.read_parquet(ts_pq)
+        sub = ts_df[(ts_df["station_id"].astype(str) == sel_station) & (ts_df["parameter"] == p)].sort_values(
+            "timestamp_utc"
+        )
+        if not sub.empty:
+            for r in sub.tail(limit).itertuples(index=False):
+                ts_points.append(
+                    AQGroundTruthTimeseriesPoint(
+                        timestamp_local=pd.Timestamp(r.timestamp_local).isoformat(),
+                        openaq_value=round(float(r.openaq_value), 3),
+                        cams_value=round(float(r.cams_value), 3),
+                    )
+                )
+
+    return AQGroundTruthValidationResponse(
+        classification=str(rep["classification"]),
+        openaq_rows_found=int(rep["openaq_rows_found"]),
+        matched_timeseries_rows=int(rep.get("matched_timeseries_rows", 0)),
+        station_count=int(rep["station_count"]),
+        stations_discovered_count=int(rep["stations_discovered_count"]),
+        evaluated_pairs=int(rep["evaluated_pairs"]),
+        evaluated_pollutants=list(rep["evaluated_pollutants"]),
+        unobserved_pollutants=list(rep["unobserved_pollutants"]),
+        cams_grid_coordinate=dict(rep.get("cams_grid_coordinate", {})),
+        selected_station_id=sel_station,
+        selected_pollutant=p,
+        comparisons=comparisons,
+        retired_stations_without_2025_data=list(rep.get("retired_stations_without_2025_data", [])),
+        timeseries=ts_points,
+        jan_2025_baseline=dict(rep.get("jan_2025_baseline", {})),
+        provenance_note=(
+            "OpenAQ v3 CPCB/WBPCB stations (REAL_OBSERVED) are strictly separated from "
+            "Open-Meteo Copernicus CAMS ~45 km grid predictions (MODEL_PREDICTED)."
+        ),
     )

@@ -228,3 +228,50 @@ class AQMetadataResponse(BaseModel):
     openaq_status: str
     manifest: dict[str, Any]
     model_registry: dict[str, Any]
+
+
+class AQGroundTruthComparisonRow(BaseModel):
+    station_id: str
+    station_name: str
+    station_latitude: float | None = None
+    station_longitude: float | None = None
+    parameter: str
+    unit: str = "µg/m³"
+    distance_to_cams_km: float
+    status: str
+    n_matched_hours: int
+    expected_window_hours: int | None = None
+    temporal_coverage_pct: float | None = None
+    missingness_pct: float | None = None
+    period_start_utc: str | None = None
+    period_end_utc: str | None = None
+    mae: float | None = None
+    rmse: float | None = None
+    bias_cams_minus_station: float | None = None
+    pearson_r: float | None = None
+    spearman_rho: float | None = None
+
+
+class AQGroundTruthTimeseriesPoint(BaseModel):
+    timestamp_local: str
+    openaq_value: float
+    cams_value: float
+
+
+class AQGroundTruthValidationResponse(BaseModel):
+    classification: str
+    openaq_rows_found: int
+    matched_timeseries_rows: int
+    station_count: int
+    stations_discovered_count: int
+    evaluated_pairs: int
+    evaluated_pollutants: list[str]
+    unobserved_pollutants: list[str]
+    cams_grid_coordinate: dict[str, Any]
+    selected_station_id: str
+    selected_pollutant: str
+    comparisons: list[AQGroundTruthComparisonRow]
+    retired_stations_without_2025_data: list[dict[str, Any]] = Field(default_factory=list)
+    timeseries: list[AQGroundTruthTimeseriesPoint] = Field(default_factory=list)
+    jan_2025_baseline: dict[str, Any] = Field(default_factory=dict)
+    provenance_note: str

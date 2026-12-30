@@ -300,18 +300,34 @@ def discover_stations_and_sensors(
         set_run_id(None)
 
 
+def _sensor_overlaps_window(sensor: AirQualitySensor, start_date: str, end_date: str) -> bool:
+    """Return True if sensor coverage metadata overlaps [start_date, end_date]."""
+    win_start = pd.Timestamp(f"{start_date}T00:00:00Z")
+    win_end = pd.Timestamp(f"{end_date}T23:59:59Z")
+    if sensor.datetime_last_utc:
+        last_dt = pd.to_datetime(sensor.datetime_last_utc, utc=True, errors="coerce")
+        if pd.notna(last_dt) and last_dt < win_start:
+            return False
+    if sensor.datetime_first_utc:
+        first_dt = pd.to_datetime(sensor.datetime_first_utc, utc=True, errors="coerce")
+        if pd.notna(first_dt) and first_dt > win_end:
+            return False
+    return True
+
+
 def ingest_air_quality(
     city_id: str | None = None,
     *,
     start_date: str | None = None,
     end_date: str | None = None,
     base_url: str = OPENAQ_BASE_URL,
-    max_stations: int = 10,
-    page_limit: int = 100,
-    max_pages_per_sensor: int = 10,
+    max_stations: int | None = None,
+    page_limit: int = 1000,
+    max_pages_per_sensor: int = 50,
     throttle_seconds: float = 0.25,
     timeout: float = 60.0,
     max_retries: int = 3,
+    resume: bool = True,
     root: Path | None = None,
     client: httpx.Client | None = None,
     api_key_override: str | None = None,
@@ -351,24 +367,60 @@ def ingest_air_quality(
         if disc_rec.status == "failed":
             raise RuntimeError(f"Station discovery failed: {'; '.join(disc_rec.errors)}")
 
-        station_map = {s.station_id: s for s in stations[:max_stations]}
+        selected_stations = stations if max_stations is None else stations[:max_stations]
+        station_map = {s.station_id: s for s in selected_stations}
         target_sensors = [
-            sn for sn in sensors if sn.station_id in station_map and sn.parameter in TARGET_POLLUTANTS
+            sn
+            for sn in sensors
+            if sn.station_id in station_map
+            and sn.parameter in TARGET_POLLUTANTS
+            and _sensor_overlaps_window(sn, start_date, end_date)
         ]
+
+        dirs = ensure_domain_dirs("air_quality", root)
+        processed_path = dirs["processed"] / f"{city.city_id}_air_quality_observations.parquet"
+        existing_max_ts: dict[int, pd.Timestamp] = {}
+        if resume and processed_path.exists():
+            prev_df = pd.read_parquet(processed_path, columns=["sensor_id", "observed_at_utc"])
+            prev_df["observed_at_utc"] = pd.to_datetime(prev_df["observed_at_utc"], utc=True, errors="coerce")
+            for sid, grp in prev_df.dropna(subset=["observed_at_utc"]).groupby("sensor_id"):
+                existing_max_ts[int(sid)] = grp["observed_at_utc"].max()
 
         headers = {"X-API-Key": api_key}
         all_raw_records: list[dict[str, Any]] = []
         frames: list[pd.DataFrame] = []
         warnings: list[str] = []
 
+        win_start_ts = pd.Timestamp(f"{start_date}T00:00:00Z")
+        win_end_ts = pd.Timestamp(f"{end_date}T23:59:59Z")
+
         for sensor in target_sensors:
             station = station_map[sensor.station_id]
+            eff_start_ts = win_start_ts
+            if resume and sensor.sensor_id in existing_max_ts:
+                prev_max = existing_max_ts[sensor.sensor_id]
+                if win_start_ts <= prev_max < win_end_ts:
+                    eff_start_ts = prev_max + timedelta(seconds=1)
+                elif prev_max >= win_end_ts:
+                    # Only skip if the sensor already has records inside [win_start_ts, win_end_ts]
+                    prev_in_win = pd.read_parquet(
+                        processed_path,
+                        columns=["sensor_id", "observed_at_utc"],
+                    )
+                    s_ts = pd.to_datetime(
+                        prev_in_win.loc[prev_in_win["sensor_id"] == sensor.sensor_id, "observed_at_utc"],
+                        utc=True,
+                        errors="coerce",
+                    )
+                    if ((s_ts >= win_start_ts) & (s_ts <= win_end_ts)).any():
+                        continue
+
             for page in range(1, max_pages_per_sensor + 1):
                 try:
                     payload = fetch_json_with_retry(
                         f"{base_url.rstrip('/')}/sensors/{sensor.sensor_id}/measurements/hourly",
                         params={
-                            "datetime_from": f"{start_date}T00:00:00Z",
+                            "datetime_from": eff_start_ts.strftime("%Y-%m-%dT%H:%M:%SZ"),
                             "datetime_to": f"{end_date}T23:59:59Z",
                             "limit": page_limit,
                             "page": page,

@@ -48,7 +48,13 @@ def fetch_json_with_retry(
                 if response.status_code in RETRYABLE_STATUS_CODES:
                     last_error = f"HTTP {response.status_code} from {url}"
                     if attempt < max_retries:
+                        retry_after = response.headers.get("Retry-After") or response.headers.get("x-ratelimit-reset")
                         wait = backoff_seconds * (2 ** (attempt - 1))
+                        if retry_after is not None:
+                            try:
+                                wait = max(wait, min(60.0, float(retry_after)))
+                            except ValueError:
+                                pass
                         log_event(
                             logger,
                             logging.WARNING,
@@ -63,6 +69,13 @@ def fetch_json_with_retry(
                     raise HttpRequestError(last_error)
 
                 response.raise_for_status()
+                remaining = response.headers.get("x-ratelimit-remaining")
+                if remaining is not None:
+                    try:
+                        if int(remaining) <= 2:
+                            time.sleep(max(1.0, throttle_seconds * 4.0))
+                    except ValueError:
+                        pass
                 return response.json()
             except (httpx.TimeoutException, httpx.TransportError) as exc:
                 last_error = f"{type(exc).__name__}: {exc}"

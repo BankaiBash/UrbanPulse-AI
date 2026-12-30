@@ -10,6 +10,7 @@ import {
   Menu,
   ShieldCheck,
   ThermometerSun,
+  TrainFront,
   Wind,
   X,
 } from 'lucide-react';
@@ -48,11 +49,15 @@ const ExploratoryIntelligence = lazy(() =>
 const TrafficIntelligence = lazy(() =>
   import('./pages/TrafficIntelligence').then((m) => ({ default: m.TrafficIntelligence })),
 );
+const TransitIntelligence = lazy(() =>
+  import('./pages/TransitIntelligence').then((m) => ({ default: m.TransitIntelligence })),
+);
 
 export type PageId =
   | 'overview'
   | 'eda'
   | 'traffic'
+  | 'transit'
   | 'geospatial'
   | 'weather'
   | 'air-quality'
@@ -66,6 +71,7 @@ const NAV_ITEMS: Array<{ id: PageId; label: string; icon: typeof LayoutDashboard
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'eda', label: 'Exploratory Intelligence', icon: BarChart3 },
   { id: 'traffic', label: 'Traffic Intelligence', icon: Car },
+  { id: 'transit', label: 'Transit Forecasting', icon: TrainFront },
   { id: 'geospatial', label: 'Geospatial Intelligence', icon: Map },
   { id: 'weather', label: 'Weather Intelligence', icon: ThermometerSun },
   { id: 'air-quality', label: 'Air Quality', icon: Wind },
@@ -208,6 +214,7 @@ export default function App() {
             {page === 'overview' && <OverviewDashboard />}
             {page === 'eda' && <ExploratoryIntelligence />}
             {page === 'traffic' && <TrafficIntelligence />}
+            {page === 'transit' && <TransitIntelligence />}
             {page === 'geospatial' && <GeospatialIntelligence />}
             {page === 'weather' && <WeatherIntelligence />}
             {page === 'air-quality' && <AirQualityIntelligence />}
