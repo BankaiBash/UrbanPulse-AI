@@ -21,7 +21,7 @@
 
 ## 2. OpenAQ v3 API Audit & Local Setup Guide
 
-Inspected [src/urbanpulse/ingestion/openaq.py](file:///c:/Users/ABHIKHYA/OneDrive/Documents/UrbanPulse-AI/src/urbanpulse/ingestion/openaq.py) and current OpenAQ API v3 docs:
+Inspected [src/urbanpulse/ingestion/openaq.py](../src/urbanpulse/ingestion/openaq.py) and current OpenAQ API v3 docs:
 - **Endpoints Used**:
   - Discovery: `GET https://api.openaq.org/v3/locations?bbox=88.20,22.40,88.50,22.72&limit=100`
   - Hourly History: `GET https://api.openaq.org/v3/sensors/{sensor_id}/measurements/hourly?datetime_from=...&datetime_to=...&limit=100&page=1`

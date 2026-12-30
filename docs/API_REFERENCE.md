@@ -2,7 +2,7 @@
 
 Interactive OpenAPI documentation: `http://127.0.0.1:8000/docs`
 
-Total registered routes: **51** (no duplicates).
+Total registered route decorators: **88** across 11 routers (no duplicates).
 
 ## System & Configuration
 - `GET /api/v1/health` — Returns service name, version, environment, default city, `duckdb_ok`.
@@ -23,8 +23,8 @@ Total registered routes: **51** (no duplicates).
 - `GET /api/v1/geospatial/summary`
 - `GET /api/v1/geospatial/wards?offset=&limit=` *(GeoJSON FeatureCollection)*
 - `GET /api/v1/geospatial/wards/{ward_id}` *(GeoJSON FeatureCollection)*
-- `GET /api/v1/geospatial/roads/summary` *(404 until OSM ingested)*
-- `GET /api/v1/geospatial/waterways/summary` *(404 until OSM ingested)*
+- `GET /api/v1/geospatial/roads/summary` *(200 with Geofabrik Kolkata roads: 33,881 segments / 4,125.424 km)*
+- `GET /api/v1/geospatial/waterways/summary` *(404 until OSM waterways ingested)*
 - `GET /api/v1/geospatial/elevation/summary`
 - `GET /api/v1/geospatial/h3?resolution=7|8&ward_id=&offset=&limit=` *(GeoJSON FeatureCollection)*
 - `GET /api/v1/geospatial/quality`
@@ -69,6 +69,18 @@ Total registered routes: **51** (no duplicates).
 - `GET /api/v1/traffic/comparison?dataset_id=metr_la&horizon_minutes=` — Cross-model test comparison vs. Persistence & Historical Average with underperformance findings.
 - `GET /api/v1/traffic/actual-vs-predicted?dataset_id=metr_la&sensor_id=&horizon_minutes=15&offset=0&limit=100` — Paginated actual-vs-predicted test series for representative sensors.
 
+## Module 4 Air Quality Forecasting (`/api/v1/aq-forecast`, 10 endpoints)
+- `GET /api/v1/aq-forecast/overview` — Kolkata air-quality forecasting overview and coverage.
+- `GET /api/v1/aq-forecast/pollutants` — Supported pollutants (`pm25`, `pm10`, `no2`, `so2`, `co`, `o3`) and horizons (`1h, 3h, 6h, 12h`).
+- `GET /api/v1/aq-forecast/stations` — Available CAMS grid / station metadata.
+- `GET /api/v1/aq-forecast/observations?pollutant=&station_id=&start_date=&end_date=&offset=&limit=` — Historical observations.
+- `POST /api/v1/aq-forecast/forecast` — Backtest forecast with validation-calibrated 80% conformal interval.
+- `GET /api/v1/aq-forecast/actual-vs-predicted?pollutant=&horizon_hours=&offset=&limit=` — Held-out test actual-vs-predicted series.
+- `GET /api/v1/aq-forecast/evaluation` — Model comparison and evaluation metrics.
+- `GET /api/v1/aq-forecast/explainability?pollutant=&horizon_hours=` — Top feature importances for AQ models.
+- `GET /api/v1/aq-forecast/metadata` — Data provenance and model metadata.
+- `GET /api/v1/aq-forecast/ground-truth?station_id=&pollutant=&limit=` — M4.9 OpenAQ v3 (`REAL_OBSERVED`) vs CAMS (`MODEL_PREDICTED`) validation (`13` active stations, `6` pollutants, `73` evaluated pairs).
+
 ## Module 5 Flood Susceptibility (`/api/v1/flood`, Read-Only Precomputed Index)
 - `GET /api/v1/flood/overview` — Kolkata flood susceptibility overview, `RULE_BASED_INDEX` provenance (`is_flood_probability=false`), coverage, and unavailable-factor disclosures.
 - `GET /api/v1/flood/wards?tier=&ward_id=&offset=0&limit=150` — Paginated ward-level susceptibility GeoJSON `FeatureCollection` preserving `NULL` unavailable fields.
@@ -78,14 +90,26 @@ Total registered routes: **51** (no duplicates).
 - `GET /api/v1/flood/contributions?ward_id=&offset=0&limit=50` — Exact additive factor contributions per ward and global mean shares.
 - `GET /api/v1/flood/methodology` — Weights, normalization, tier thresholds, sensitivity analysis, LOFO stability, spatial discontinuities, and limitations.
 
-## Accident Intelligence (Module 6.6)
-- `GET /api/v1/accidents/overview` — Accident intelligence overview (`CASE_C_INSUFFICIENT_DATA`, `0` observations, `141` wards, `1,365` H3 Res 8 cells, missing inputs).
+## Accident Intelligence (Module 6.6 — `CASE_B_RELATIVE_ROAD_RISK` / `CASE_A` `BLOCKED`)
+- `GET /api/v1/accidents/overview` — Accident intelligence overview (`CASE_B_RELATIVE_ROAD_RISK`, `0` accident observations, `33,881` OSM road segments, `141` wards, `1,365` H3 Res 8 cells).
 - `GET /api/v1/accidents/coverage` — Geographic coverage percentages, ward area, and CRS metadata (`EPSG:4326` / `EPSG:32645`).
 - `GET /api/v1/accidents/records` — Paginated historical accident observations (`0` rows / `UNAVAILABLE` for Kolkata; never fabricated).
-- `GET /api/v1/accidents/wards` — Paginated ward-level accident & road-network GeoJSON (`141` KMC wards, optional `ward_id` filter; `NULL` preserved).
-- `GET /api/v1/accidents/h3` — Paginated H3-level accident & road-network GeoJSON (`resolution=7` or `8`).
+- `GET /api/v1/accidents/wards` — Paginated ward-level road-exposure & accident GeoJSON (`141` KMC wards, optional `ward_id` filter; accident scores `NULL`).
+- `GET /api/v1/accidents/h3` — Paginated H3-level road-exposure & accident GeoJSON (`resolution=7` or `8`).
 - `GET /api/v1/accidents/hotspots` — Hotspot detection & statistical significance status (`UNAVAILABLE_INSUFFICIENT_DATA` for Kolkata).
-- `GET /api/v1/accidents/road-network` — Road-network availability & missingness (`kolkata_roads = 0` rows).
+- `GET /api/v1/accidents/road-network` — Geofabrik OSM road-network summary & attribute completeness (`kolkata_roads = 33,881` segments, `4,125.424 km`).
 - `GET /api/v1/accidents/temporal` — Temporal accident pattern status (`UNAVAILABLE` when `0` timestamps exist).
 - `GET /api/v1/accidents/relationships` — 2024 ERA5 weather-hazard context (`8,784` h) and traffic exclusion (`metr_la` excluded).
-- `GET /api/v1/accidents/methodology` — Methodology (`CASE_C_INSUFFICIENT_DATA`), data provenance, required inputs, and hotspot vs. road-risk distinction.
+- `GET /api/v1/accidents/methodology` — Methodology (`CASE_B_RELATIVE_ROAD_RISK`), `RELATIVE_ROAD_EXPOSURE_NOT_ACCIDENT_HOTSPOT`, provenance, and hotspot vs. road-risk distinction.
+
+## Module 7 & Module 8 Transit Forecasting & Explainable AI (`/api/v1/transit`, 10 endpoints)
+- `GET /api/v1/transit/cities` — Lists NYC MTA (`demand_forecasting_benchmark`) and Kolkata GTFS (`static_infrastructure_only`, `kolkata_forecasting_supported = false`).
+- `GET /api/v1/transit/stations?borough=&search=&offset=&limit=` — Primary-cohort NYC MTA stations (`386` complexes) with coverage and historical mean ridership.
+- `GET /api/v1/transit/observations?station_complex_id=&start_date=&end_date=&limit=` — Station-level hourly ridership & weather (`passengers/hour`), preserving missing values as `null`.
+- `POST /api/v1/transit/forecast` — Station-level forecast across `1h, 3h, 6h, 12h, 24h` from SHA-256-verified models (rejects DST-collapsed `2026-11-01T05:00:00Z` with `400`).
+- `GET /api/v1/transit/models` — M7.4 validation/test performance (`MAE`, `RMSE`, `R²`), station summaries, and `15`-model SHA-256 registry.
+- `GET /api/v1/transit/kolkata-infrastructure` — Kolkata static GTFS stops (`733`) and ward summaries (`141` wards); `forecasting_supported = false`.
+- `GET /api/v1/transit/limitations` — DST gap, Kolkata-separation, and statistical limitations.
+- `POST /api/v1/transit/explain` — Local Saabas tree-path feature attributions for a station forecast (`38` features, unrounded `contribution` values, precision-aware formatting, non-causal).
+- `GET /api/v1/transit/global-importance` — Cached validation-split permutation importance across all `5` horizons (`n = 5,000`, `3` repeats).
+- `GET /api/v1/transit/explain-metadata` — Supported XAI horizons, model-specific methods, `kolkata_explanations_supported = false`, and non-causal disclaimer.

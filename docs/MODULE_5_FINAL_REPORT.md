@@ -35,7 +35,7 @@
 ## 3. API, Frontend & Automated Quality Gates
 
 - **FastAPI (`/api/v1/flood/*`)**: `7` typed read-only endpoints (`/overview`, `/wards`, `/h3`, `/features`, `/distribution`, `/contributions`, `/methodology`) preserving `NULL` semantics and zero local path exposure.
-- **React Dashboard**: [FloodSusceptibility.tsx](file:///c:/Users/ABHIKHYA/OneDrive/Documents/UrbanPulse-AI/frontend/src/pages/FloodSusceptibility.tsx) with epistemic disclaimer banner, Ward/H3 Res 7/H3 Res 8 switcher, tier filter, Leaflet choropleth map, Selected Unit Inspector, Recharts tier/factor charts, and methodology footer.
+- **React Dashboard**: [FloodSusceptibility.tsx](../frontend/src/pages/FloodSusceptibility.tsx) with epistemic disclaimer banner, Ward/H3 Res 7/H3 Res 8 switcher, tier filter, Leaflet choropleth map, Selected Unit Inspector, Recharts tier/factor charts, and methodology footer.
 - **Verification Snapshot**:
   - Backend: `ruff` clean (`All checks passed!`), `mypy` clean (`97` source files), `pip check` clean, `pytest -q` **`170 passed`** (1 upstream `StarletteDeprecationWarning`).
   - Frontend: `tsc --noEmit` clean, `vitest run` **`21 passed (21)`** across `5` files, `vite build` succeeded (`FloodSusceptibility` lazy chunk `15.07 kB`).
