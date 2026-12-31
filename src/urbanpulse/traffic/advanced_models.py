@@ -334,6 +334,8 @@ def run_advanced_training(
     config: AdvancedModelTrainingConfig | None = None,
     *,
     root: Path | None = None,
+    track_experiment: bool = False,
+    tracker_dir: Path | None = None,
 ) -> AdvancedExperimentReport:
     """Load curated M3.3 train/val Parquets (test set reserved!) and train M3.5 models."""
     cfg = config or AdvancedModelTrainingConfig()
@@ -393,4 +395,9 @@ def run_advanced_training(
         runtime_s=report.total_runtime_seconds,
         generated_at=datetime.now(UTC).isoformat(),
     )
+    if track_experiment:
+        from urbanpulse.mlops.adapters import import_m3_traffic_experiments
+        from urbanpulse.mlops.tracker import ExperimentTracker
+
+        import_m3_traffic_experiments(ExperimentTracker(tracker_dir, repo_root=paths.root), root=paths.root)
     return report

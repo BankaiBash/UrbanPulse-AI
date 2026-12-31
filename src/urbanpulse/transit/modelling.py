@@ -398,7 +398,12 @@ def train_and_evaluate_m7_models(
     }
 
 
-def run_m7_4_modelling(*, root: Path | None = None) -> dict[str, Any]:
+def run_m7_4_modelling(
+    *,
+    root: Path | None = None,
+    track_experiment: bool = False,
+    tracker_dir: Path | None = None,
+) -> dict[str, Any]:
     """Load M7.3 feature Parquets, train/select M7.4 models, and persist artifacts & report."""
     paths = get_paths(root)
     curated_dir = paths.data_curated / "transit"
@@ -432,4 +437,9 @@ def run_m7_4_modelling(*, root: Path | None = None) -> dict[str, Any]:
         },
     )
     write_json(reports_dir / "m7_4_evaluation_report.json", report)
+    if track_experiment:
+        from urbanpulse.mlops.adapters import import_m7_transit_experiments
+        from urbanpulse.mlops.tracker import ExperimentTracker
+
+        import_m7_transit_experiments(ExperimentTracker(tracker_dir, repo_root=paths.root), root=paths.root)
     return report

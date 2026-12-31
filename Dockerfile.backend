@@ -1,0 +1,71 @@
+# UrbanPulse AI — Production Backend Container (FastAPI + Uvicorn)
+# Multi-stage build: compiles wheels in builder, runs as non-root user in slim runtime.
+# Data warehouses (data/) and trained models (artifacts/) are mounted externally at runtime
+# so private datasets and large binaries are never baked into container image layers.
+
+FROM python:3.12-slim AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /build
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libexpat1 \
+    libgdal-dev \
+    libgeos-dev \
+    libproj-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt ./
+RUN python -m pip install --upgrade pip \
+    && python -m pip wheel --wheel-dir /wheels -r requirements.txt
+
+
+FROM python:3.12-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app/src:/app/backend \
+    URBANPULSE_ENV=production \
+    URBANPULSE_API_HOST=0.0.0.0 \
+    URBANPULSE_API_PORT=8000 \
+    URBANPULSE_LOG_LEVEL=INFO \
+    URBANPULSE_ENABLE_DOCS=false \
+    URBANPULSE_LLM_PROVIDER=deterministic
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgdal36 \
+    libgeos-c1t64 \
+    libproj25 \
+    && rm -rf /var/lib/apt/lists/* \
+    || (apt-get update && apt-get install -y --no-install-recommends gdal-bin libgeos-dev libproj-dev && rm -rf /var/lib/apt/lists/*)
+
+COPY --from=builder /wheels /wheels
+COPY requirements.txt ./
+RUN python -m pip install --no-cache-dir --no-index --find-links=/wheels -r requirements.txt \
+    && rm -rf /wheels
+
+# Create unprivileged runtime user and mount points for external volumes
+RUN useradd --create-home --shell /usr/sbin/nologin urbanpulse \
+    && mkdir -p /app/data/warehouses /app/data/curated /app/data/processed /app/data/raw /app/data/cache /app/artifacts/models /app/artifacts/reports \
+    && chown -R urbanpulse:urbanpulse /app
+
+COPY --chown=urbanpulse:urbanpulse pyproject.toml ./
+COPY --chown=urbanpulse:urbanpulse src ./src
+COPY --chown=urbanpulse:urbanpulse backend ./backend
+COPY --chown=urbanpulse:urbanpulse configs ./configs
+COPY --chown=urbanpulse:urbanpulse docs ./docs
+
+USER urbanpulse
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD python -c "import urllib.request; r = urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=4); assert r.status == 200"
+
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${URBANPULSE_API_PORT:-8000} --workers ${URBANPULSE_WORKERS:-1} --proxy-headers --forwarded-allow-ips='*' --no-access-log"]

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import sys
 from contextvars import ContextVar
 from datetime import UTC, datetime
@@ -12,6 +13,14 @@ from typing import Any
 _CURRENT_RUN_ID: ContextVar[str | None] = ContextVar("urbanpulse_run_id", default=None)
 
 _SENSITIVE_SUBSTRINGS = ("api_key", "apikey", "secret", "password", "token", "authorization")
+_SECRET_VALUE_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----"),
+    re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._\-]{10,}"),
+    re.compile(r"\bsk-(?:proj-|ant-)?[A-Za-z0-9_-]{16,}\b"),
+    re.compile(r"\bgh[pousr]_[A-Za-z0-9]{16,}\b"),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    re.compile(r"\bAIza[0-9A-Za-z_-]{16,}\b"),
+)
 
 
 def set_run_id(run_id: str | None) -> None:
@@ -24,11 +33,21 @@ def get_run_id() -> str | None:
     return _CURRENT_RUN_ID.get()
 
 
+def redact_secret_text(text: str) -> str:
+    """Scrub credential-like token patterns from arbitrary log strings."""
+    cleaned = text
+    for pat in _SECRET_VALUE_PATTERNS:
+        cleaned = pat.sub("***REDACTED***", cleaned)
+    return cleaned
+
+
 def _redact_sensitive(value: Any, key_name: str = "") -> Any:
-    """Recursively redact values associated with credential-like key names."""
+    """Recursively redact values associated with credential-like key names or secret patterns."""
     lowered = key_name.lower()
     if any(token in lowered for token in _SENSITIVE_SUBSTRINGS):
         return "***REDACTED***"
+    if isinstance(value, str):
+        return redact_secret_text(value)
     if isinstance(value, dict):
         return {str(k): _redact_sensitive(v, str(k)) for k, v in value.items()}
     if isinstance(value, list):
@@ -44,7 +63,7 @@ class JsonFormatter(logging.Formatter):
             "timestamp": datetime.now(UTC).isoformat(),
             "level": record.levelname,
             "module": record.name,
-            "message": record.getMessage(),
+            "message": redact_secret_text(record.getMessage()),
         }
         run_id = getattr(record, "run_id", None) or get_run_id()
         if run_id:
@@ -56,7 +75,7 @@ class JsonFormatter(logging.Formatter):
             payload.update(redacted)
 
         if record.exc_info:
-            payload["exception"] = self.formatException(record.exc_info)
+            payload["exception"] = redact_secret_text(self.formatException(record.exc_info))
         return json.dumps(payload, default=str)
 
 

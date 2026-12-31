@@ -7,9 +7,10 @@ import tempfile
 from pathlib import Path
 from typing import Any, Literal
 
-from fastapi import APIRouter, File, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from fastapi.responses import JSONResponse, Response
 
+from app.core.security import require_admin_access
 from app.schemas.pipeline import DatasetSummary, PipelineRunRequest, PreviewResponse
 from app.services.pipeline_service import (
     execute_dataset_pipeline,
@@ -75,7 +76,7 @@ def api_get_coordinates(dataset_id: str) -> dict[str, Any]:
     }
 
 
-@router.post("/datasets/{dataset_id}/run")
+@router.post("/datasets/{dataset_id}/run", dependencies=[Depends(require_admin_access)])
 def api_run_pipeline(dataset_id: str, payload: PipelineRunRequest) -> dict[str, Any]:
     try:
         return execute_dataset_pipeline(
@@ -95,14 +96,14 @@ def api_run_pipeline(dataset_id: str, payload: PipelineRunRequest) -> dict[str, 
     except Exception as exc:
         raise HTTPException(
             status_code=502,
-            detail=f"Pipeline execution failed: {exc}",
+            detail="Pipeline execution failed due to an upstream or internal error.",
         ) from exc
 
 
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024  # 25 MB safety limit
 
 
-@router.post("/datasets/{dataset_id}/upload")
+@router.post("/datasets/{dataset_id}/upload", dependencies=[Depends(require_admin_access)])
 async def api_upload_and_run(
     dataset_id: str,
     file: UploadFile = File(...),  # noqa: B008

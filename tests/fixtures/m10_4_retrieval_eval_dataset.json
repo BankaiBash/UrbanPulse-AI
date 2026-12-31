@@ -1,0 +1,196 @@
+[
+  {
+    "query_id": "Q01",
+    "query": "DST fallback gap 2026-11-01 NYC MTA upstream collapse",
+    "category": "M7_transit",
+    "expected_source_paths": ["docs/M7_2_DST_RESOLUTION.md", "catalog/dataset_coverage_and_freshness.md"],
+    "expected_keywords": ["dst", "2026-11-01", "8,759", "collapsed"]
+  },
+  {
+    "query_id": "Q02",
+    "query": "Kolkata OpenAQ ground truth validation matched CAMS stations",
+    "category": "M4_air_quality",
+    "expected_source_paths": ["docs/M4_9_COMPLETION_REPORT.md", "docs/M4_9_GROUND_TRUTH_VALIDATION_REPORT.md", "catalog/supported_capabilities.md"],
+    "expected_keywords": ["openaq", "cams", "station"]
+  },
+  {
+    "query_id": "Q03",
+    "query": "METR-LA Los Angeles traffic forecasting benchmark 207 sensors",
+    "category": "M3_traffic",
+    "expected_source_paths": ["docs/MODULE_3_TRAFFIC_FORECASTING.md", "configs/cities/los_angeles.yaml", "catalog/supported_capabilities.md"],
+    "expected_keywords": ["metr-la", "207", "speed"]
+  },
+  {
+    "query_id": "Q04",
+    "query": "Kolkata flood susceptibility rule-based index is_flood_probability False",
+    "category": "M5_flood",
+    "expected_source_paths": ["docs/MODULE_5_MODELLING.md", "docs/MODULE_5_FINAL_REPORT.md", "catalog/supported_capabilities.md"],
+    "expected_keywords": ["flood", "susceptibility", "index"]
+  },
+  {
+    "query_id": "Q05",
+    "query": "M6 Kolkata road accident CASE_B_RELATIVE_ROAD_RISK Geofabrik OSM road network",
+    "category": "M6_accidents",
+    "expected_source_paths": ["docs/M6_ROAD_NETWORK_COMPLETION_REPORT.md", "docs/MODULE_6_FINAL_REPORT.md", "catalog/supported_capabilities.md"],
+    "expected_keywords": ["case_b", "osm", "road"]
+  },
+  {
+    "query_id": "Q06",
+    "query": "M8 XAI display precision small contribution rounding fix",
+    "category": "M8_xai",
+    "expected_source_paths": ["docs/M8_5_XAI_DISPLAY_PRECISION.md", "docs/M8_4_INDEPENDENT_AUDIT.md"],
+    "expected_keywords": ["precision", "contribution", "0.00"]
+  },
+  {
+    "query_id": "Q07",
+    "query": "M8 explainable AI local attribution HistGradientBoosting RandomForest",
+    "category": "M8_xai",
+    "expected_source_paths": ["docs/M8_2_XAI_ENGINE.md", "docs/M8_1_XAI_FEASIBILITY_REPORT.md"],
+    "expected_keywords": ["attribution", "histgradientboosting", "randomforest"]
+  },
+  {
+    "query_id": "Q08",
+    "query": "M9 what-if scenario simulation engine non-causal sensitivity estimate",
+    "category": "M9_scenarios",
+    "expected_source_paths": ["docs/M9_2_SCENARIO_ENGINE.md", "docs/M9_1_SCENARIO_FEASIBILITY_REPORT.md", "docs/M9_FINAL_COMPLETION_REPORT.md"],
+    "expected_keywords": ["scenario", "sensitivity", "causal"]
+  },
+  {
+    "query_id": "Q09",
+    "query": "M9 FastAPI scenario endpoints catalog simulate compare limitations",
+    "category": "M9_scenarios",
+    "expected_source_paths": ["docs/M9_3_SCENARIO_API.md", "docs/API_REFERENCE.md"],
+    "expected_keywords": ["/api/v1/scenarios", "compare", "simulate"]
+  },
+  {
+    "query_id": "Q10",
+    "query": "Kolkata municipal corporation 141 wards EPSG 32645 bounds",
+    "category": "city_config",
+    "expected_source_paths": ["configs/cities/kolkata.yaml", "docs/WARD_BOUNDARIES.md"],
+    "expected_keywords": ["kolkata", "141", "32645"]
+  },
+  {
+    "query_id": "Q11",
+    "query": "DuckDB warehouse architecture Parquet views schema",
+    "category": "M1_M2_platform",
+    "expected_source_paths": ["docs/WAREHOUSE_ARCHITECTURE.md", "docs/ARCHITECTURE.md"],
+    "expected_keywords": ["duckdb", "parquet"]
+  },
+  {
+    "query_id": "Q12",
+    "query": "H3 spatial indexing resolution 7 resolution 8 Kolkata hexagons",
+    "category": "M1_M2_platform",
+    "expected_source_paths": ["docs/H3_SPATIAL_INDEXING.md", "catalog/dataset_coverage_and_freshness.md"],
+    "expected_keywords": ["h3", "195", "1,365"]
+  },
+  {
+    "query_id": "Q13",
+    "query": "API reference endpoints FastAPI router list",
+    "category": "api_docs",
+    "expected_source_paths": ["docs/API_REFERENCE.md", "docs/API_ARCHITECTURE.md"],
+    "expected_keywords": ["/api/v1", "endpoint"]
+  },
+  {
+    "query_id": "Q14",
+    "query": "M10.1 feasibility why raw Text-to-SQL rejected empty legacy views",
+    "category": "M10_assistant",
+    "expected_source_paths": ["docs/M10_1_FEASIBILITY_REPORT.md", "docs/M10_2_SYSTEM_SPECIFICATION.md"],
+    "expected_keywords": ["text-to-sql", "air_quality_observations"]
+  },
+  {
+    "query_id": "Q15",
+    "query": "M10.2 seven-layer pipeline architecture evidence validation fallback",
+    "category": "M10_assistant",
+    "expected_source_paths": ["docs/M10_2_ARCHITECTURE.md", "docs/M10_2_SYSTEM_SPECIFICATION.md"],
+    "expected_keywords": ["validator", "deterministic", "layer"]
+  },
+  {
+    "query_id": "Q16",
+    "query": "M10.3 knowledge preparation corpus_sha256 incremental chunking",
+    "category": "M10_assistant",
+    "expected_source_paths": ["docs/M10_3_KNOWLEDGE_PREPARATION.md"],
+    "expected_keywords": ["corpus_sha256", "incremental", "chunk"]
+  },
+  {
+    "query_id": "Q17",
+    "query": "supported refusal codes NO_KOLKATA_RIDERSHIP BLOCKED_ACCIDENT_HOTSPOTS",
+    "category": "catalog",
+    "expected_source_paths": ["catalog/supported_capabilities.md", "docs/M10_2_SYSTEM_SPECIFICATION.md"],
+    "expected_keywords": ["no_kolkata_ridership", "blocked_accident_hotspots"]
+  },
+  {
+    "query_id": "Q18",
+    "query": "city isolation Kolkata NYC Los Angeles epistemic governance NULL",
+    "category": "catalog",
+    "expected_source_paths": ["catalog/city_isolation_and_epistemic_rules.md", "docs/M10_1_FEASIBILITY_REPORT.md"],
+    "expected_keywords": ["kolkata", "nyc", "null"]
+  },
+  {
+    "query_id": "Q19",
+    "query": "ERA5 weather ingestion Open-Meteo hourly variables Kolkata",
+    "category": "M1_M2_platform",
+    "expected_source_paths": ["docs/WEATHER_INGESTION.md", "README.md", "catalog/dataset_coverage_and_freshness.md"],
+    "expected_keywords": ["era5", "weather", "open-meteo"]
+  },
+  {
+    "query_id": "Q20",
+    "query": "M7.4 transit demand forecasting models ridge random forest hist gradient boosting",
+    "category": "M7_transit",
+    "expected_source_paths": ["docs/M7_4_TRANSIT_DEMAND_FORECASTING.md", "docs/M7_4_INDEPENDENT_AUDIT.md"],
+    "expected_keywords": ["ridge", "random", "horizon"]
+  },
+  {
+    "query_id": "Q21",
+    "query": "waterlogging susceptibility terrain elevation slope",
+    "category": "filtered_alias",
+    "expected_source_paths": ["docs/MODULE_5_EDA.md", "docs/MODULE_5_DATA_ENGINEERING.md", "docs/MODULE_5_MODELLING.md"],
+    "expected_keywords": ["elevation", "slope"],
+    "filters": { "module": "M5" }
+  },
+  {
+    "query_id": "Q22",
+    "query": "shap explainability additive reconstruction",
+    "category": "filtered_alias",
+    "expected_source_paths": ["docs/M8_4_INDEPENDENT_AUDIT.md", "docs/M8_2_XAI_ENGINE.md"],
+    "expected_keywords": ["reconstruction", "attribution"],
+    "filters": { "module": "M8" }
+  },
+  {
+    "query_id": "Q23",
+    "query": "evaluation protocol chronological splits spatial cross-validation leakage",
+    "category": "M1_M2_platform",
+    "expected_source_paths": ["docs/EVALUATION_PROTOCOL.md", "docs/ML_STRATEGY.md"],
+    "expected_keywords": ["leakage", "split"]
+  },
+  {
+    "query_id": "Q24",
+    "query": "M4.9 final checkpoint PARTIAL status OpenAQ 744 observations",
+    "category": "M4_air_quality",
+    "expected_source_paths": ["docs/M4_9_FINAL_CHECKPOINT.md", "docs/M4_9_GROUND_TRUTH_VALIDATION_REPORT.md"],
+    "expected_keywords": ["744", "openaq"]
+  },
+  {
+    "query_id": "NEG01",
+    "query": "sourdough bread baking oven fermentation recipe",
+    "category": "negative_out_of_scope",
+    "is_negative": true
+  },
+  {
+    "query_id": "NEG02",
+    "query": "cricket world cup bowling yorker stadium scorecard",
+    "category": "negative_out_of_scope",
+    "is_negative": true
+  },
+  {
+    "query_id": "NEG03",
+    "query": "cryptocurrency bitcoin ethereum blockchain wallet mining",
+    "category": "negative_out_of_scope",
+    "is_negative": true
+  },
+  {
+    "query_id": "NEG04",
+    "query": "symphony orchestra violin concerto Mozart rehearsal",
+    "category": "negative_out_of_scope",
+    "is_negative": true
+  }
+]

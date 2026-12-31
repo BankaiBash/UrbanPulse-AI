@@ -1,0 +1,54 @@
+name: Release Validation (Manual — No Auto Deploy)
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional release tag label for dry-run validation"
+        required: false
+        default: "dry-run"
+
+permissions:
+  contents: read
+
+jobs:
+  release-dry-run:
+    name: Release Artifact-Free Validation (No Auto Deploy)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install Python dependencies & verify consistency
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip check
+
+      - name: Verify repository hygiene (no secrets, private data, or model binaries)
+        run: python scripts/ci_hygiene_check.py
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build production frontend bundle
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+
+      - name: Record manual release readiness summary
+        run: |
+          echo "Release dry-run (${{ github.event.inputs.release_tag }}) passed. Automatic deployment is intentionally disabled."

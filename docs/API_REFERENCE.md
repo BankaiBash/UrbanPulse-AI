@@ -1,11 +1,12 @@
 # UrbanPulse AI — API Reference (`v0.1.0`)
 
-Interactive OpenAPI documentation: `http://127.0.0.1:8000/docs`
+Interactive OpenAPI documentation: `http://127.0.0.1:8000/docs` *(automatically disabled in `URBANPULSE_ENV=production` unless `URBANPULSE_ENABLE_DOCS=true`)*
 
-Total registered route decorators: **92** across 12 routers (no duplicates).
+Total registered route decorators: **97** across 13 routers (no duplicates).
 
 ## System & Configuration
-- `GET /api/v1/health` — Returns service name, version, environment, default city, `duckdb_ok`.
+- `GET /api/v1/health` — Liveness probe returning service name, version, environment, default city, `duckdb_ok`.
+- `GET /api/v1/ready` — Readiness probe validating DuckDB connectivity, optional model suites (`traffic`, `air_quality`, `transit`), optional curated datasets, LLM readiness, and non-sensitive production config warnings (`200 ready` / `200 degraded` / `503 not_ready`).
 - `GET /api/v1/config/cities` — Registered city configs (`kolkata`) and planned benchmark cities.
 - `GET /api/v1/config/datasets` — Public dataset metadata and boolean `api_key_configured` (never exposes secrets).
 
@@ -44,8 +45,8 @@ Total registered route decorators: **92** across 12 routers (no duplicates).
 - `GET /api/v1/datasets/{dataset_id}/report`
 - `GET /api/v1/datasets/{dataset_id}/preview?stage=raw|processed&offset=&limit=`
 - `GET /api/v1/datasets/{dataset_id}/coordinates`
-- `POST /api/v1/datasets/{dataset_id}/run`
-- `POST /api/v1/datasets/{dataset_id}/upload`
+- `POST /api/v1/datasets/{dataset_id}/run` *(requires `X-Admin-API-Key` when `URBANPULSE_ADMIN_API_KEY` is configured; fails closed `403` in production if unset)*
+- `POST /api/v1/datasets/{dataset_id}/upload` *(requires `X-Admin-API-Key` in production / when configured; 25 MB cap)*
 - `GET /api/v1/datasets/{dataset_id}/report/download?format=json|csv`
 
 ## Module 2 Exploratory Data Intelligence (`/api/v1/eda`, Read-Only & Cached)
@@ -119,3 +120,18 @@ Total registered route decorators: **92** across 12 routers (no duplicates).
 - `POST /api/v1/scenarios/simulate` — Read-only baseline-vs-scenario model sensitivity estimate (`MODEL_BASED_SENSITIVITY_ESTIMATE`), returning changed features (`user_perturbed` vs `derived_recomputed`), plausibility/OOD warnings, provenance, baseline conditions, and optional M8 XAI attribution shifts (`nyc_transit` only).
 - `POST /api/v1/scenarios/compare` — Compares `1–4` named scenario variants against one shared baseline, origin timestamp, and verified model artifact.
 - `GET /api/v1/scenarios/limitations` — Non-causality disclaimer, domain-level caveats, and blocked-scenario justifications.
+
+## Module 10 AI Urban Intelligence Assistant (`/api/v1/assistant`, 4 endpoints)
+- `GET /api/v1/assistant/status` — Non-sensitive runtime status (provider mode, `external_llm_enabled`, docs chunk count, registered read-only tool count, concurrency/timeout limits; zero secrets or local OS paths).
+- `GET /api/v1/assistant/capabilities` — Machine-readable catalog of the `14` read-only analytical tools, city/tier support matrix (`SUPPORTED`, `LIMITED`, `BLOCKED`), refusal codes, and `raw_sql_allowed = false`.
+- `POST /api/v1/assistant/query` — Bounded (`query <= 1,000 chars`, `history <= 6 turns / 8,000 chars`), provenance-preserving grounded assistant query returning `status`, `intent`, `action`, `answer`, `epistemic_labels`, `provenance_badges`, `units`, `time_periods`, `citations`, `conflicts`, `limitations`, `tool_traces`, `context_state`, `provider_meta`, and `validation`.
+- `POST /api/v1/assistant/docs/search` — Metadata-filterable (`module`, `doc_type`, `city_scope`, `fresh_clone_only`) passage retrieval over the indexed UrbanPulse documentation corpus (`lexical_only` default, `top_k` `1–10`).
+
+### Module 10 Security & Reliability Contracts (M10.11 Hardening)
+- **Validation & request bounds (`422`)**: Rejects `query > 1,000` chars, `history > 6` turns, combined history `> 8,000` chars, and unknown extra fields (`extra="forbid"`).
+- **Per-client sliding-window rate limit (`429`)**: `error_code = "ASSISTANT_RATE_LIMITED"` with `Retry-After` header (default `60` requests/min via `URBANPULSE_ASSISTANT_RATE_LIMIT_PER_MINUTE`; single-process in-memory limiter).
+- **Concurrency cap (`429`)**: `error_code = "ASSISTANT_BUSY"` when `URBANPULSE_ASSISTANT_MAX_CONCURRENT_REQUESTS` (default `8`) is saturated.
+- **Execution timeout (`504`)**: `error_code = "ASSISTANT_TIMEOUT"` when `URBANPULSE_ASSISTANT_REQUEST_TIMEOUT_SECONDS` (default `25.0s`) expires.
+- **Subsystem unavailable (`503`)**: `error_code = "ASSISTANT_UNAVAILABLE"` when documentation retrieval is unavailable on `/docs/search`.
+- **Prompt-injection & untrusted-data defenses**: Raw `query` and all client-supplied `history` turns are scanned deterministically before routing (`REFUSED_OUT_OF_SCOPE` / `UNAUTHORIZED_OPERATION`, zero tool calls). Retrieved passages are sanitized (`sanitize_untrusted_text`), secret/path-redacted (`redact_sensitive_text`), and wrapped in `<UNTRUSTED_EVIDENCE_DATA>` delimiters for optional LLM synthesis.
+- **Response size cap & metadata-only logging**: Final answers are capped at `URBANPULSE_ASSISTANT_MAX_RESPONSE_CHARS` (default `8,000` chars). Structured logs emit operational metadata only (`request_id`, `trace_id`, `intent`, `status`, `provider_id`, `llm_used`, `fallback_used`, `tools_invoked`, `duration_ms`, truncated SHA-256 `client_hash`) — never raw queries, history, secrets, or raw client IPs.

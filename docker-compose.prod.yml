@@ -1,0 +1,76 @@
+# UrbanPulse AI — Production-Style Container Composition
+# Usage:
+#   1. Copy .env.production.example to .env.production and set secrets / CORS origins.
+#   2. docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+#
+# Persistent data (~714 MB) and models (~105 MB) are mounted read-only from host volumes
+# so containers stay immutable, reproducible, and free of baked secrets or datasets.
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    image: urbanpulse-backend:${URBANPULSE_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    environment:
+      URBANPULSE_ENV: production
+      URBANPULSE_ENABLE_DOCS: "false"
+      URBANPULSE_API_HOST: 0.0.0.0
+      URBANPULSE_API_PORT: "8000"
+    volumes:
+      - ./data:/app/data:ro
+      - ./artifacts/models:/app/artifacts/models:ro
+      - ./artifacts/reports:/app/artifacts/reports:ro
+    expose:
+      - "8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; r = urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=4); assert r.status == 200",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        VITE_API_BASE_URL: /api/v1
+    image: urbanpulse-frontend:${URBANPULSE_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${URBANPULSE_PUBLIC_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+        reservations:
+          cpus: "0.1"
+          memory: 64M

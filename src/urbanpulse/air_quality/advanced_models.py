@@ -373,8 +373,19 @@ def train_and_evaluate_aq_models(
     return preds_df, report
 
 
-def run_m4_advanced_models(root: Path | None = None) -> dict[str, Any]:
-    """Run full M4.5 training, validation selection, test evaluation, and artifact persistence."""
+def run_m4_advanced_models(
+    root: Path | None = None,
+    *,
+    output_dir: Path | None = None,
+    pollutants: tuple[str, ...] = CANONICAL_POLLUTANTS,
+    track_experiment: bool = False,
+    tracker_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Run full M4.5 training, validation selection, test evaluation, and artifact persistence.
+
+    When ``output_dir`` is provided (e.g., from tests or reproducible smoke runs),
+    live artifacts under ``artifacts/models/air_quality/...`` are left untouched.
+    """
     paths = get_paths(root)
     aligned_path = paths.data_curated / "air_quality" / "kolkata_aq_weather_aligned.parquet"
     if not aligned_path.exists():
@@ -385,22 +396,35 @@ def run_m4_advanced_models(root: Path | None = None) -> dict[str, Any]:
     data_type = str(aligned_df["data_type"].iloc[0])
     source_sha = sha256_file(aligned_path)
 
-    out_dir = paths.root / "artifacts" / "models" / "air_quality" / dataset_id / "m4_5_advanced"
+    out_dir = (
+        output_dir.resolve()
+        if output_dir is not None
+        else paths.root / "artifacts" / "models" / "air_quality" / dataset_id / "m4_5_advanced"
+    )
     models_dir = out_dir / "models"
     out_dir.mkdir(parents=True, exist_ok=True)
     models_dir.mkdir(parents=True, exist_ok=True)
 
-    preds_df, report = train_and_evaluate_aq_models(aligned_df, models_dir=models_dir)
+    preds_df, report = train_and_evaluate_aq_models(
+        aligned_df,
+        pollutants=pollutants,
+        models_dir=models_dir,
+    )
 
     preds_path = out_dir / "test_predictions.parquet"
     preds_df.to_parquet(preds_path, index=False)
+
+    try:
+        preds_rel = str(preds_path.relative_to(paths.root))
+    except ValueError:
+        preds_rel = preds_path.name
 
     report["city_id"] = "kolkata"
     report["dataset_id"] = dataset_id
     report["data_type"] = data_type
     report["source_parquet"] = str(aligned_path.relative_to(paths.root))
     report["source_sha256"] = source_sha
-    report["test_predictions_parquet"] = str(preds_path.relative_to(paths.root))
+    report["test_predictions_parquet"] = preds_rel
     report["test_predictions_sha256"] = sha256_file(preds_path)
 
     report_path = out_dir / "advanced_evaluation_report.json"
@@ -426,4 +450,117 @@ def run_m4_advanced_models(root: Path | None = None) -> dict[str, Any]:
         ).hexdigest(),
     }
     (out_dir / "model_registry.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+
+    if track_experiment:
+        from urbanpulse.mlops.adapters import _m4_default_hyperparameters
+        from urbanpulse.mlops.schemas import (
+            ArtifactRef,
+            BaselineComparison,
+            DatasetMetadata,
+            ExperimentRecord,
+            ExperimentStatus,
+        )
+        from urbanpulse.mlops.tracker import (
+            ExperimentTracker,
+            build_feature_config,
+            capture_environment,
+            normalize_relative_path,
+        )
+
+        tracker = ExperimentTracker(tracker_dir, repo_root=paths.root)
+        env = capture_environment(repo_root=paths.root)
+        run_ts = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+        val_lookup = {
+            (str(r["pollutant"]), int(r["horizon_hours"]), str(r["model"])): r
+            for r in report.get("validation_results", [])
+        }
+        test_lookup = {
+            (str(r["pollutant"]), int(r["horizon_hours"]), str(r["model"])): r
+            for r in report.get("test_results", [])
+        }
+        for sel in report.get("selections", []):
+            pol = str(sel["pollutant"])
+            h = int(sel["horizon_hours"])
+            best_base_name = str(sel.get("best_baseline_name", "persistence"))
+            best_base_rmse = sel.get("best_baseline_test_rmse")
+            for m_name in ADVANCED_MODEL_NAMES:
+                v_row = val_lookup.get((pol, h, m_name), {})
+                t_row = test_lookup.get((pol, h, m_name), {})
+                m_path = models_dir / f"{pol}_h{h}_{m_name}.joblib"
+                t_rmse = t_row.get("rmse")
+                improv_pct = (
+                    round(((float(best_base_rmse) - float(t_rmse)) / float(best_base_rmse)) * 100.0, 2)
+                    if isinstance(t_rmse, (int, float))
+                    and isinstance(best_base_rmse, (int, float))
+                    and best_base_rmse > 0
+                    else None
+                )
+                rec = ExperimentRecord(
+                    experiment_id=f"m4_{dataset_id}",
+                    run_id=f"m4_live_{run_ts}_{pol}_h{h}_{m_name}_{MODEL_VERSION_TAG}",
+                    module="M4",
+                    domain="air_quality",
+                    model_id=f"{dataset_id}_{pol}_h{h}_{m_name}",
+                    model_name=m_name,
+                    model_version=MODEL_VERSION_TAG,
+                    task_key=f"{dataset_id}:{pol}:{h}h",
+                    status=ExperimentStatus.COMPLETED,
+                    is_backfill_import=False,
+                    started_at_utc=report["generated_at_utc"],
+                    finished_at_utc=datetime.now(UTC).isoformat(),
+                    random_seed=RANDOM_SEED,
+                    training_config={
+                        "selection_criterion": report.get("selection_criterion"),
+                        "selected_on_val": sel.get("selected_model") == m_name,
+                        "isolated_output_dir": output_dir is not None,
+                    },
+                    hyperparameters=_m4_default_hyperparameters(m_name, RANDOM_SEED),
+                    dataset=DatasetMetadata(
+                        dataset_id=dataset_id,
+                        city_id="kolkata",
+                        data_type=data_type,
+                        source_parquet=normalize_relative_path(aligned_path, paths.root),
+                        source_fingerprint_sha256=source_sha,
+                        split_strategy="chronological",
+                        split_row_counts=dict(report.get("split_row_counts", {})),
+                        split_cutoffs_utc=dict(report.get("split_cutoffs_utc", {})),
+                    ),
+                    features=build_feature_config(
+                        report.get("feature_columns", []),
+                        target_column=f"target_{h}h",
+                        horizon=h,
+                        horizon_unit="hours",
+                        preprocessing_steps=["train_only_median_imputer", "train_only_standard_scaler_for_ridge"],
+                    ),
+                    val_metrics={k: v_row[k] for k in ("n_samples", "mae", "rmse", "r2", "smape_pct") if k in v_row},
+                    test_metrics={k: t_row[k] for k in ("n_samples", "mae", "rmse", "r2", "smape_pct") if k in t_row},
+                    baseline_comparison=BaselineComparison(
+                        baseline_name=best_base_name,
+                        eval_split="test",
+                        baseline_rmse=best_base_rmse,
+                        model_rmse=float(t_rmse) if isinstance(t_rmse, (int, float)) else None,
+                        rmse_improvement_pct=improv_pct,
+                        beats_baseline_rmse=(float(t_rmse) < float(best_base_rmse))
+                        if isinstance(t_rmse, (int, float)) and isinstance(best_base_rmse, (int, float))
+                        else None,
+                    ),
+                    artifacts=[
+                        ArtifactRef(
+                            role="model",
+                            relative_path=normalize_relative_path(m_path, paths.root),
+                            sha256=model_hashes.get(m_path.name),
+                            size_bytes=m_path.stat().st_size if m_path.exists() else None,
+                        ),
+                        ArtifactRef(
+                            role="evaluation_report",
+                            relative_path=normalize_relative_path(report_path, paths.root),
+                            sha256=sha256_file(report_path),
+                            size_bytes=report_path.stat().st_size,
+                        ),
+                    ],
+                    environment=env,
+                    reproduce_command=r".\.venv\Scripts\python.exe scripts\run_m4_5_advanced.py",
+                    tags={"pollutant": pol, "mode": "live_training"},
+                )
+                tracker.log_run(rec)
     return report

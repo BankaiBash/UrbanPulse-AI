@@ -90,6 +90,14 @@ import type {
   ScenarioRequest,
   ScenarioResult,
 } from '../types/scenarios';
+import type {
+  AssistantCapabilitiesResponse,
+  AssistantDocsSearchRequest,
+  AssistantDocsSearchResponse,
+  AssistantQueryRequest,
+  AssistantQueryResponse,
+  AssistantStatusResponse,
+} from '../types/assistant';
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) || '/api/v1';
 
@@ -667,4 +675,17 @@ export const urbanPulseApi = {
 
   getScenarioLimitations: (signal?: AbortSignal) =>
     getJson<ScenarioLimitationsResponse>('/scenarios/limitations', signal),
+
+  // Module 10.9 — AI Urban Intelligence Assistant
+  getAssistantStatus: (signal?: AbortSignal) =>
+    getJson<AssistantStatusResponse>('/assistant/status', signal),
+
+  getAssistantCapabilities: (signal?: AbortSignal) =>
+    getJson<AssistantCapabilitiesResponse>('/assistant/capabilities', signal),
+
+  postAssistantQuery: (body: AssistantQueryRequest, signal?: AbortSignal) =>
+    postJson<AssistantQueryResponse>('/assistant/query', body, signal),
+
+  postAssistantDocsSearch: (body: AssistantDocsSearchRequest, signal?: AbortSignal) =>
+    postJson<AssistantDocsSearchResponse>('/assistant/docs/search', body, signal),
 };

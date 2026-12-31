@@ -16,6 +16,20 @@ class HealthResponse(BaseModel):
     duckdb_ok: bool
 
 
+class ReadinessResponse(BaseModel):
+    status: str
+    service: str
+    version: str
+    environment: str
+    duckdb_ok: bool
+    models_available: dict[str, bool]
+    optional_datasets_available: dict[str, bool]
+    llm_provider: str
+    llm_ready: bool
+    docs_enabled: bool
+    config_warnings: list[str] = []
+
+
 class PublicCityConfig(BaseModel):
     city_id: str
     display_name: str

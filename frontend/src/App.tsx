@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   AlertTriangle,
   BarChart3,
+  Bot,
   Car,
   Compass,
   Database,
@@ -56,6 +57,9 @@ const TransitIntelligence = lazy(() =>
 const ScenarioSimulator = lazy(() =>
   import('./pages/ScenarioSimulator').then((m) => ({ default: m.ScenarioSimulator })),
 );
+const UrbanAssistant = lazy(() =>
+  import('./pages/UrbanAssistant').then((m) => ({ default: m.UrbanAssistant })),
+);
 
 export type PageId =
   | 'overview'
@@ -63,6 +67,7 @@ export type PageId =
   | 'traffic'
   | 'transit'
   | 'scenarios'
+  | 'assistant'
   | 'geospatial'
   | 'weather'
   | 'air-quality'
@@ -78,6 +83,7 @@ const NAV_ITEMS: Array<{ id: PageId; label: string; icon: typeof LayoutDashboard
   { id: 'traffic', label: 'Traffic Intelligence', icon: Car },
   { id: 'transit', label: 'Transit Forecasting', icon: TrainFront },
   { id: 'scenarios', label: 'Scenario Simulator', icon: SlidersHorizontal },
+  { id: 'assistant', label: 'AI Assistant', icon: Bot },
   { id: 'geospatial', label: 'Geospatial Intelligence', icon: Map },
   { id: 'weather', label: 'Weather Intelligence', icon: ThermometerSun },
   { id: 'air-quality', label: 'Air Quality', icon: Wind },
@@ -222,6 +228,7 @@ export default function App() {
             {page === 'traffic' && <TrafficIntelligence />}
             {page === 'transit' && <TransitIntelligence />}
             {page === 'scenarios' && <ScenarioSimulator />}
+            {page === 'assistant' && <UrbanAssistant onNavigate={setPage} />}
             {page === 'geospatial' && <GeospatialIntelligence />}
             {page === 'weather' && <WeatherIntelligence />}
             {page === 'air-quality' && <AirQualityIntelligence />}
